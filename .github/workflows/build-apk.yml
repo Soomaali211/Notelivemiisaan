@@ -16,6 +16,10 @@ jobs:
         with: { gradle-version: '8.9' }
       - name: Build release APK
         run: gradle --no-daemon :app:assembleRelease
+      - name: Verify signature
+        run: |
+          AS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner
+          $AS verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
       - name: Rename
         run: cp app/build/outputs/apk/release/app-release.apk Miisaanka-Maansada.apk
       - uses: actions/upload-artifact@v4
