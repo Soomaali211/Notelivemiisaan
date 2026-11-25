@@ -247,6 +247,24 @@ details summary{cursor:pointer;font-weight:600}
   .nfix { max-height:38vh; min-height:150px; }
 }
 
+
+/* Note Live v2: switches kor, sanduuq, hoosna laba card (jaantus + bar toosan) */
+.nwrap.v2{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important;gap:12px}
+.nsw{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 14px}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:.9rem;position:relative}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .trk{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.sw .trk::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.sw input:checked+.trk{background:var(--ok,#2a7)}
+.sw input:checked+.trk::after{transform:translateX(18px)}
+.sw input:focus-visible+.trk{outline:2px solid var(--accent2,#C18A4D);outline-offset:2px}
+.sw small{color:var(--mute);font-size:.75rem}
+.nwrap.v2 .ncard{height:auto!important;min-height:0;flex:none}
+.nwrap.v2 .nbox{height:300px;min-height:220px}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.nwrap.v2 .nfix,.nbar{height:auto!important;max-height:none!important;min-height:220px;overflow:auto;box-sizing:border-box;padding:12px}
+.nbar svg{width:100%;height:auto;max-height:300px;display:block}
+@media(max-width:860px){.nrow{grid-template-columns:1fr}.nwrap.v2 .nbox{height:260px}}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
@@ -385,16 +403,28 @@ const R5 = ['2 2 2', '11 2 11', '11 2 2', '2 2 11', '2 11 2'].map(toks);
 const XERTA_VARS = crossV([['q']], R5, [['q']], R5, [['q']], ['2 2', '11 2'].map(toks));
 const HERI_VARS = crossV([['1', '1']], [['1', '2'], ['2', '2']], [['q']], ['2 2', '2 11', '11 2', '11 11', '1 2'].map(toks));
 const X = 'X', q = 'q';
+/* ===== Gaarriye exact templates (Mahadho b.49, 53–70) ===== */
+const XS = [['2'], ['1', '1']];                                   // xag = 2 | 11
+const L3S = [['1', '2'], ['2', '1'], ['1', '1', '1']];            // Tusaha 2: bidixda T (3 shaqal)
+const TLEFT = crossV(L3S, [['X']]);                                    // T: bidix 5 shaqal (columns madaxbannaan — Kooxda C: tusaalayaasha "Hawlahaa" 21|2 iyo "Waxaan" 12|11 way taageeraan)
+const BLEFT = [['X', 'X']], XX = [['X', 'X']];
+const RQ = [['q']];
+const JIIFTO_L = BLEFT.concat(TLEFT);                              // B (4) ama T (5) bidix
+const P3 = [['2', '2'], ['1', '1', '2'], ['2', '1', '1']];         // Tusaha 8: 22 | 112 | 211 (1111 lama oggola)
+const M6 = ['2 1 1 1 1', '2 1 1 2', '1 1 1 1 2', '1 1 2 2', '2 2 1 1', '1 1 2 1 1', '1 1 1 1 1 1'].map(toks); // Tusaha 10 (222 lama liis-gareeyo)
+const G_GABAY = crossV(JIIFTO_L, RQ, XX, RQ, XX, RQ, P3, [['q'], []]);
+const G_GEERAAR = crossV([['1', '1'], ['1', '2'], ['2', '1'], ['1', '1', '1']], [['2', '1', '1', '2']], [[], ['1'], ['2'], ['1', '1']]);
+const G_BAARCAD = crossV(RQ, M6, RQ, [['X']], [[], ['q']]);
 const PROFILES = [
-  P('gabay', 'Gabay', 20, [X, X, q, X, X, q, X, X, q, X, X, q], 'X', '59–63; 28–29', 'sugan',
+  P('gabay', 'Gabay', 20, G_GABAY, 'G', '58; 61', 'sugan',
     'Jaan: W W (V) ×4. 20 shaqal (21 haddii farcame galo). Hojis = 12, hooris = 8.',
     { hal: { n: 4, cuddoon: 3, caadi: 2 }, farcameUnits: 21, split: 7 }),
-  P('jiifto', 'Jiifto', 9, [X, X, q, X, X], 'X', '64; 87–91', 'sugan',
+  P('jiifto', 'Jiifto', 9, crossV(JIIFTO_L, RQ, XX), 'G', '49', 'sugan',
     'Jaan: W W (V) W W. 9 shaqal (10 haddii farcame galo). Dhisaska: 5,4 / 6,3 / 7,2 / 8,1 / 9,0.',
     { hal: { n: 2, cuddoon: 2, caadi: 1 }, farcameUnits: 10 }),
-  P('cawsk', 'Heesta cawska (jiifto + 2)', 11, [X, X, q, X, X, '2'], 'G', '54–56', 'sugan',
+  P('cawsk', 'Heesta cawska (jiifto + 2)', 11, crossV(JIIFTO_L, RQ, XX, [['2']]), 'G', '54–56', 'sugan',
     'Gaarriye (1976, b.54): jiifto oo dhammaadkeeda shaqal dheere (2) lagu daray = 11 shaqal; tusaale "Cawskanow sabool diidow".', { hal: { n: 2, cuddoon: 2, caadi: 1 } }),
-  P('haan', 'Haan (hees caanaha / dacawo)', 10, [X, X, q, X, X, q], 'X', '59; 64', 'sugan',
+  P('haan', 'Haan (hees caanaha / dacawo)', 10, crossV(JIIFTO_L, RQ, XX, RQ), 'G', '53', 'sugan',
     'Jaan: W W (V) W W (V). Waxaa loo tixgeliyaa Barwaaqo 2007 (b.4–5) heesta caanaha.',
     { hal: { n: 2, cuddoon: 2, caadi: 1 } }),
   P('mullaax', 'Mullaax', 8, [X, X, q, X, q], 'X', '65', 'sugan', 'Jaan: W W (V) W (V).', { hal: { n: 2, cuddoon: 1, caadi: 1 } }),
@@ -410,6 +440,10 @@ const PROFILES = [
   P('buraanbur', 'Buraanbur', 18, [q, X, X, X, q, X, X, q, X, q, X], 'X', '71–72', 'sugan', 'Jaan: (V) W W W (V) W W (V) W (V) W.', { hal: { n: 4, cuddoon: 3, caadi: 2 } }),
   P('biito', 'Biito', 7, [X, X, X, q], 'X', '72–73', 'sugan', 'Jaan: W W W (V).'),
   P('waallo', 'Waallo', 10, [q, X, q, X, q, X, q], 'X', '73', 'sugan', 'Jaan: (V) W (V) W (V) W (V).'),
+  P('geeraarG', 'Geeraar (Gaarriye: 2112)', 'Gaarriye-2112', G_GEERAAR, 'G', '62–63', 'sugan',
+    'Gaarriye Tusaha 9: bidix {11,12,21,111} + dhismaha go\'an 2112 + midig {0,1,2 shaqal}. Erayada oo, ee, baa, buu, baan, bay… lama tiriyo (b.63).', { hal: { n: 2, cuddoon: 2, caadi: 1 }, geeraar: true }),
+  P('baarcad', 'Baarcad / saar (Gaarriye Tusaha 10)', 10, G_BAARCAD, 'G', '64', 'sugan',
+    'Gaarriye Tusaha 10: (1) + 6 shaqal oo ka mid ah 7 qaab (222 lama liis-gareeyo) + (1) + xag + (1) ikhtiyaari. 10 ama 11 shaqal.'),
   P('kabad', 'Kabad', 28, [X, q, X, X, X, X, q, X, X, q, X, X, q, X, X, X], 'X', '73–74', 'sugan', 'Jaan: W (V) W W W W (V) W W (V) W W (V) W W W.'),
   P('kabad1', 'Kabad — xubinta 1aad (9)', 9, [X, q, X, X, X], 'G', '65–66', 'qayb-sugan',
     'Gaarriye (27/3/1976): baydka kabadka waa 3 xubnood oo is-xidhiidha. Xubinta 1aad = X (1) X X X = 9 shaqal ("Geedba geedka u dheer"). Xundhurtu waa shaqalka #3 (jiiftada waa #5).'),
@@ -429,11 +463,11 @@ const PROFILES = [
     { hal: { n: 2, cuddoon: 2, caadi: 1 }, geeraar: true })
 ];
 /* Habka ilaha: 'all' = dhammaan buugaagta; 'G' = 100% Gaarriye (Mahadho) — kaliya jaanta Gaarriye caddeeyey */
-const G_IDS = ['gabay', 'jiifto', 'cawsk', 'haan', 'mullaax', 'maqal', 'caddalool', 'saar', 'sabaale', 'xerta', 'herimaahee', 'kabad1', 'kabad2', 'kabad3', 'geeraar'];
-let SRC_MODE = 'all';
-function setSourceMode(m) { SRC_MODE = m === 'G' ? 'G' : 'all'; if (SRC_MODE === 'G') DIPH_MODE = 'gaarriye'; }
+const G_IDS = ['gabay', 'jiifto', 'cawsk', 'haan', 'mullaax', 'maqal', 'caddalool', 'baarcad', 'xerta', 'herimaahee', 'kabad1', 'kabad2', 'kabad3', 'geeraarG'];
+let SRC_MODE = 'G'; // sharciga mashruuca: Gaarriye + cilmi-baarayaasha ku waafaqsan kaliya (default)
+function setSourceMode(m) { SRC_MODE = m === 'G' ? 'G' : (m === 'other' ? 'other' : 'all'); if (SRC_MODE === 'G') DIPH_MODE = 'gaarriye'; }
 function getSourceMode() { return SRC_MODE; }
-function activeProfiles() { return SRC_MODE === 'G' ? PROFILES.filter(p => G_IDS.indexOf(p.id) >= 0) : PROFILES; }
+function activeProfiles() { return SRC_MODE === 'G' ? PROFILES.filter(p => G_IDS.indexOf(p.id) >= 0) : SRC_MODE === 'other' ? PROFILES.filter(p => G_IDS.indexOf(p.id) < 0) : PROFILES; }
 const PROFILE_BY_ID = {}; PROFILES.forEach(p => PROFILE_BY_ID[p.id] = p);
 
 /* hooris (Cali Ileeye p.62) — used only to describe gabay's second half */
@@ -533,7 +567,8 @@ function describeMatch(m, line) {
   const units = m.parse.reduce((a, el) => a + el.v.reduce((s, x) => s + x, 0), 0) + (m.farcame !== null ? 1 : 0);
   const out = { id: p.id, nameSo: p.nameSo, units, farcame: m.farcame, notation: parts.join(' '), status: p.status, src: p.src, pages: p.pages, parse: m.parse };
   if (p.id === 'gabay') {
-    const hoj = m.parse.slice(0, 7), hor = m.parse.slice(7);
+    let qc = 0, cut = 7; m.parse.forEach((el, k) => { if (el.t === 'q') { qc++; if (qc === 2) cut = k + 2; } });
+    const hoj = m.parse.slice(0, cut), hor = m.parse.slice(cut);
     const su = a => a.reduce((s, el) => s + el.v.reduce((x, y) => x + y, 0), 0);
     out.hojis = su(hoj); out.hooris = su(hor);
     out.hojisN = hoj.reduce((s, el) => s + el.v.length, 0); out.hoorisN = hor.reduce((s, el) => s + el.v.length, 0);
@@ -560,19 +595,22 @@ function qPositions(m) { // shaqalka #k ee xundhurta (farcame lama tirin)
 function chartData(m) {
   const P = m.parse, id = m.id;
   const hasF = m.farcame !== null;
-  const base = { id, nameSo: m.nameSo, units: m.units, farcame: hasF, variant: hasF ? 'T' : 'B' };
+  const qi0 = P.findIndex(e => e.t === 'q');
+  const leftU = qi0 < 0 ? 0 : P.slice(0, qi0).reduce((a, e) => a + e.v.reduce((x, y) => x + y, 0), 0);
+  const base = { id, nameSo: m.nameSo, units: m.units, farcame: hasF, variant: (hasF || leftU === 5) ? 'T' : 'B' };
   const jf = ['jiifto', 'cawsk', 'haan', 'mullaax', 'maqal'];
   if (jf.indexOf(id) >= 0) {
-    const xs = P.filter(e => e.t === 'X');
-    const left = xs.slice(0, 2).map(typ), right = xs.slice(2).map(typ);
+    const qi = P.findIndex(e => e.t === 'q');
+    const left = P.slice(0, qi).filter(e => e.t === 'X').map(typ), right = P.slice(qi + 1).filter(e => e.t === 'X').map(typ);
+    const leftT = leftU === 5 ? P.slice(0, qi).map(e => e.t === 'X' ? typ(e) : e.v.join('')).join(' ') : '';
     const rest = P.slice(P.findIndex(e => e.t === 'q') + 1);
     const afterX = rest.filter(e => e.t !== 'X'); // trailing (1) / 2
     const rel = { jiifto: 'jiifto', cawsk: 'jiifto + 2 (dhammaadka shaqal dheere)', haan: 'jiifto + 1 (heesta caanaha)', mullaax: 'jiifto − 1 (shaqal 1 xagga dambe laga tuuray)', maqal: 'jiifto − 2 (heesta maqalaha)' }[id];
-    return Object.assign(base, { family: 'jiifto', left: left.join(','), right: right.join(' '), leftIdx: XROWS.indexOf(left.join(',')), rightIdx: ['2 2', '2 11', '11 2', '11 11'].indexOf(right.join(' ')), rightLen: right.length, tail: afterX.map(e => e.v.join('')).join(' '), relation: rel, qpos: qPositions(m) });
+    return Object.assign(base, { family: 'jiifto', leftT, left: leftU === 5 ? leftT : left.join(','), right: right.join(' '), leftIdx: leftU === 5 ? -1 : XROWS.indexOf(left.join(',')), rightIdx: ['2 2', '2 11', '11 2', '11 11'].indexOf(right.join(' ')), rightLen: right.length, tail: afterX.map(e => e.v.join('')).join(' '), relation: rel, qpos: qPositions(m) });
   }
   const seq = P.map(e => e.t === 'q' ? '(1)' : e.t === 'X' ? (e.v.length === 2 ? '[11]' : '[2]') : e.v.join(''));
   let groups = null;
-  if (id === 'gabay') groups = [['Hojis (' + m.hojis + ')', seq.slice(0, 7)], ['Hooris (' + m.hooris + ')', seq.slice(7)]];
+  if (id === 'gabay') { let qc = 0, cut = 7; P.forEach((e, k) => { if (e.t === 'q') { qc++; if (qc === 2) cut = k + 2; } }); groups = [['Hojis (' + m.hojis + ')', seq.slice(0, cut)], ['Hooris (' + m.hooris + ')', seq.slice(cut)]]; }
   return Object.assign(base, { family: 'seq', seq, groups, qpos: qPositions(m) });
 }
 
@@ -637,7 +675,7 @@ const CHARTS = {
   T14: { no: 14, nameSo: 'Cayaarta "Herimaahee hanna haybsan"', pg: '70', els: [bxr(['1 1']), bxr(['1 2', '2 2']), lkq('1'), bxr(['2 2', '2 11', '11 2', '11 11', '1 2'])] },
   T18: { no: 18, nameSo: 'Tijaabada "Hooyo caano i sii"', pg: '88', els: [bxr(['2', '11']), bxr(['1', { t: '0', d: [''] }]), bxr(['2']), bxr(['11']), bxr(['2', '11'])] }
 };
-const CHART_MAP = { jiifto: ['T1'], cawsk: ['T4'], haan: ['T3'], mullaax: ['T5'], maqal: ['T6'], gabay: ['T7', 'T8'], geeraar: ['T9'], saar: ['T10'], sabaale: ['T10'], xerta: ['T12'], kabad1: ['T11a'], kabad2: ['T11b'], kabad3: ['T11c'], caddalool: ['T13'], herimaahee: ['T14'] };
+const CHART_MAP = { baarcad: ['T10'], geeraarG: ['T9'], jiifto: ['T1'], cawsk: ['T4'], haan: ['T3'], mullaax: ['T5'], maqal: ['T6'], gabay: ['T7', 'T8'], geeraar: ['T9'], saar: ['T10'], sabaale: ['T10'], xerta: ['T12'], kabad1: ['T11a'], kabad2: ['T11b'], kabad3: ['T11c'], caddalool: ['T13'], herimaahee: ['T14'] };
 
 function chartFit(spec, stream) {
   const els = spec.els, n = stream.length;
@@ -685,7 +723,9 @@ function genSpec(m) { // jaantus la soo saaray (ma aha mid buugga ku jira) — i
 }
 function chartFor(m) {
   const prof = PROFILE_BY_ID[m.id];
-  const ids = (m.id === 'jiifto' && m.farcame !== null) ? ['T2'] : (CHART_MAP[m.id] || []);
+  const lU = (() => { const qi = m.parse.findIndex(e => e.t === 'q'); return qi < 0 ? 0 : m.parse.slice(0, qi).reduce((a, e) => a + e.v.reduce((x, y) => x + y, 0), 0); })();
+  const tLeft = ['jiifto', 'haan', 'cawsk', 'mullaax', 'maqal'].indexOf(m.id) >= 0 && lU === 5;
+  const ids = (m.id === 'jiifto' && (m.farcame !== null || tLeft)) ? ['T2'] : (CHART_MAP[m.id] || []);
   const figs = [];
   if (!ids.length) {
     const sp = genSpec(Object.assign({}, m, { profile: prof }));
@@ -694,6 +734,7 @@ function chartFor(m) {
   }
   ids.forEach(id => {
     let spec = CHARTS[id], stream = chartStream(m, id === 'T2');
+    if (tLeft && id !== 'T2') spec = Object.assign({}, spec, { els: [CHARTS.T2.els[0]].concat(spec.els.slice(1)), tLeft: true });
     if (id === 'T8') { let sum = 0, k = 0; const full = chartStream(m, false); while (k < full.length && sum < 12) { sum += full[k].d; k++; } stream = full.slice(k); }
     let hit = chartFit(spec, stream), usedF = (id === 'T2');
     if (!hit && id === 'T2') { spec = CHARTS.T1; stream = chartStream(m, false); hit = chartFit(spec, stream); usedF = false; }
@@ -869,9 +910,9 @@ function explainLine(l, dominantId) {
   }
   return out;
 }
-function srcName(s) { return { G: 'Mahadho (Gaarriye 1976)', X: 'Xabag Barsheed', B: 'Dhaxalreeb II', D: 'Dirkii', 'X+B': 'Xabag Barsheed + Dhaxalreeb II' }[s] || s; }
+function srcName(s) { return { O: 'Orwin 2001', M: 'Orwin (moraic)', J79: 'Johnson 1979', A: 'Afrax 2013', J83: 'Johnson 1983', G: 'Mahadho (Gaarriye 1976)', X: 'Xabag Barsheed', B: 'Dhaxalreeb II', D: 'Dirkii', 'X+B': 'Xabag Barsheed + Dhaxalreeb II' }[s] || s; }
 
-root.SPE = { normText, tokenizeLine, analyzeWord, analyzeLine, analyzePoem, summarize, PROFILES, PROFILE_BY_ID, HOORIS, explainLine, setDiphthongMode, getDiphthongMode, setSourceMode, getSourceMode, activeProfiles, G_IDS, chartData, distinguish, qPositions, XROWS, chartFor, chartFit, CHARTS, CHART_MAP, alliterationLevel, initialLetter, seqToStr, expandProfile, srcName };
+root.SPE = { matchProfile, matchTokens, normText, tokenizeLine, analyzeWord, analyzeLine, analyzePoem, summarize, PROFILES, PROFILE_BY_ID, HOORIS, explainLine, setDiphthongMode, getDiphthongMode, setSourceMode, getSourceMode, activeProfiles, G_IDS, chartData, distinguish, qPositions, XROWS, chartFor, chartFit, CHARTS, CHART_MAP, alliterationLevel, initialLetter, seqToStr, expandProfile, srcName };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.SPE;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -887,10 +928,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.SPE;
 'use strict';
 
 const SOURCES = [
-  { id: 'G', title: "Mahadho: Sooyaalkii iyo Waxqabadkii Maxamed Xaashi Dhamac 'Gaarriye' (1949–2012)", author: "Maqaallada asalka ah ee Gaarriye (Xiddigta Oktoobar, 1976) + Orwin (2001/2007) + Khoolli, Boobe", year: '1976 / 2007+', note: 'ILAHA UGU WEYN (asalka Miisaanka). Bogagga: lambarka daabacan (-48- … -130-). Wax kasta oo ka duwan Cali Ileeye/Barwaaqo, G ayaa mudnaanta leh.' },
-  { id: 'D', title: 'Dirkii Ina Sanweyne iyo Murankii Miisaanka Maansada', author: "Cabdiraxmaan C. Faarax 'Barwaaqo' (ururin; sida faylka ku qoran)", year: '2009', note: 'Ururinta doodda Carraale – Gaarriye; ku soo qoran faylka PDF-ka text-ka laga soo qaaday. Bogagga: lambarka daabacan.' },
-  { id: 'B', title: 'Miisaanku waa furaha kala asooridda badaha maansooyinka Soomaaliyeed', author: "Cabdiraxmaan C. Faarax 'Barwaaqo'", year: '2007', note: 'Taxanaha Dhaxalreeb II (Meey 2007), Ponte Invisibile Ed., Pisa. 14 bog.' },
-  { id: 'X', title: 'Xabag Barsheed — Miisaanka Maansada Soomaaliyeed (Midayn iyo Midhiftir)', author: "Cali Sh. Maxamed Cabdi 'Cali Ileeye'", year: '2018', note: 'Garanuug. ISBN 978-0-9957533-5-8. Bogagga: laga soo qaaday madaxa bogga ee qoraalka (hubi daabacaadda).' }
+  { id: 'O', tier: 1, title: 'On Consonants in Somali Metrics', author: 'Martin Orwin', year: '2001', note: 'Afrika und Übersee (AAP) 65: 103–127. Wuxuu sheegayaa in Gaarriye 1976a (17 Jan) uu keliya sheegay doorka shibbanayaasha. Scan — akhrin buuxda weli lama dhammaystirin.' },
+  { id: 'M', tier: 1, title: 'A Moraic Model of the Prosodic Phonology of Somali', author: 'Martin Orwin', year: 'lama xaqiijin', note: 'Qeexidda mora/alan; ma aha xeerka Gaarriye laftiisa.' },
+  { id: 'J79', tier: 1, title: 'Somali Prosodic Systems', author: 'John William Johnson', year: '~1979 (Horn of Africa 2/3)', note: 'Wuxuu qorayaa in Gaarriye iyo Cabdullaahi Diiriye ay helen mora/chronos sida unugga miisaanka.' },
+  { id: 'A', tier: 1, title: 'Between Continuity and Innovation (PhD, SOAS)', author: 'Maxamed Daahir Yusuf Afrax', year: '2013', note: 'Cutubka 4aad: Gaarriye = tirada iyo meelaynta shaqallada (shaqal gaaban = unug); Carraale = alan + shaqallo dheer.' },
+  { id: 'J83', tier: 2, title: 'Recent Researches into the Scansion of Somali Oral Poetry', author: 'John William Johnson', year: '1983 (Hamburg Congress, Vol. I)', note: 'Xeerar dib loo eegay oo lala sameeyey Carraale (foot/metron) — isbarbardhig kaliya, MA GALO Isha Xogta (Heer 1).' },
+  { id: 'G', tier: 1, title: "Mahadho: Sooyaalkii iyo Waxqabadkii Maxamed Xaashi Dhamac 'Gaarriye' (1949–2012)", author: "Maqaallada asalka ah ee Gaarriye (Xiddigta Oktoobar, 1976) + Orwin (2001/2007) + Khoolli, Boobe", year: '1976 / 2007+', note: 'ILAHA UGU WEYN (asalka Miisaanka). Bogagga: lambarka daabacan (-48- … -130-). Wax kasta oo ka duwan Cali Ileeye/Barwaaqo, G ayaa mudnaanta leh.' },
+  { id: 'D', tier: 2, title: 'Dirkii Ina Sanweyne iyo Murankii Miisaanka Maansada', author: "Cabdiraxmaan C. Faarax 'Barwaaqo' (ururin; sida faylka ku qoran)", year: '2009', note: 'Ururinta doodda Carraale – Gaarriye; ku soo qoran faylka PDF-ka text-ka laga soo qaaday. Bogagga: lambarka daabacan.' },
+  { id: 'B', tier: 1, title: 'Miisaanku waa furaha kala asooridda badaha maansooyinka Soomaaliyeed', author: "Cabdiraxmaan C. Faarax 'Barwaaqo'", year: '2007', note: 'Taxanaha Dhaxalreeb II (Meey 2007), Ponte Invisibile Ed., Pisa. 14 bog.' },
+  { id: 'X', tier: 1, title: 'Xabag Barsheed — Miisaanka Maansada Soomaaliyeed (Midayn iyo Midhiftir)', author: "Cali Sh. Maxamed Cabdi 'Cali Ileeye'", year: '2018', note: 'Garanuug. ISBN 978-0-9957533-5-8. Heer 1 qaybaha Gaarriye kaliya; qaybaha Carraale (dhererka, dheellitirka, bogagga ~27–36, 83–102) waa Heer 2 (isbarbardhig). Bogagga: laga soo qaaday madaxa bogga ee qoraalka (hubi daabacaadda).' }
 ];
 
 const STATUS_LABEL = { 'sugan': 'La sugay (ilaha + tijaabo)', 'qayb-sugan': 'Qayb la sugay (tusaalayaal)', 'aan-la-xaqiijin': 'Aan la xaqiijin', 'muran': 'Muran / khilaaf' };
@@ -980,6 +1026,15 @@ const RULES = [
   R('xeer-hoos-tix', 'xeer', 'Tix vs tiraab',
     'Tix (maanso) waxay leedahay xeerar (dherer, habdhac, dheellitir, xarafraac) oo tiraabta (hadalka caadiga ah, sheeko, maahmaah…) ka sooca.',
     [{ s: 'X', p: '8–10; 23' }], 'sugan', 'info'),
+  R('o-shibbane-1976a', 'xeer', 'Orwin 2001: Gaarriye 1976a wuxuu sheegay doorka shibbanayaasha ee miisaanka',
+    'Orwin (2001, b.103) wuxuu qorayaa in daraasadaha miisaanka oo dhan ay u qaataan "vowel units only", MARKA LAGA REEBO Maxamed 1976a (Gaarriye, Xiddigta Oktoobar 17 Jan 1976), oo wuxuu arrinta shibbanayaasha ka sheegay. Ujeeddada maqaalkiisa waa in fikradahaas la soo hormariyo. SAAMEYN: nidaamka Gaarriye MA AHA shaqallo kaliya — waxaa jira shardi shibbanayaasha is-xigsada (eeg g-shibbane iyo g-orwin-kaalmo). XAADDIDAAD: faahfaahinta shardigaas Orwin (b.103–127) weli si buuxda looma dhammaystirin; waa in lagu xaqiijiyo Xiddigta Oktoobar 17 Jan.',
+    [{ s: 'O', p: '103' }, { s: 'G', p: '74; 81–82; 113–125' }], 'qayb-sugan', 'info'),
+  R('unit-mora', 'xeer', 'Halbeegga unugga: shaqal gaaban (mora) = 1; shaqal dheer = 2',
+    'Gaarriye: shaqalka gaaban waa halbeegga (1), shaqalka dheer = 2. Johnson wuxuu qorayaa in Gaarriye iyo Cabdullaahi Diiriye ay helen in mora (chronos), ma aha alan, uu yahay unugga ugu muhiimsan; Afrax wuxuu qorayaa in Gaarriye uu eegay tirada guud iyo meelaynta shaqallada (shaqal gaaban = unugga), halka Carraale uu eegay alan iyo shaqallo dheer. Saddexdaas ilo way is waafaqsan yihiin xagga halbeegga Gaarriye.',
+    [{ s: 'G', p: '47–49' }, { s: 'J79', p: '26' }, { s: 'A', p: '37–38' }], 'sugan', 'engine'),
+  R('dalab-vs-deelqaaf', 'xarafraac', 'Dalab (miisaan) ≠ deelqaaf (xarafraac)',
+    'Xabag Barsheed (b.23) iyo Culuumta Maansada labaduba waxay qeexaan: DALAB = cudurka gala shubaalka/miisaanka meeriska; DEELQAAF = cudurka gala xarafraaca (alliteration), ma aha miisaan; JACBUR = maanso aan lahayn xaraf sugan. Sidaa darteed falanqeeyaha miisaanku DEELQAAF ma go\'aamiyo — waxaa lagu hubiyaa qaybta xarafraaca. Maqaallada Gaarriye 1976 xarafraac ma sharaxaan.',
+    [{ s: 'X', p: '23' }], 'sugan', 'info'),
   /* ---- alliteration (xarafraac) ---- */
   R('xarafraac-xeer', 'xarafraac', 'Xeerka 4aad: xarafraac sugan',
     'Meeris kasta wuxuu leeyahay xarafraac (xarafka higaadka). Halbeegga godku wuxuu go\'aamiyaa inta xarafraac ee la rabo: halbeeg 4 xarafraac → 3 = cuddoon, 2 = caadi, 1 = deelqaaf; halbeeg 3 → 3 cuddoon, 2 caadi; halbeeg 2 → 2 cuddoon (Haan, Saar, Geeraar, Jiifto…), 1 caadi. NOQDA: buugga laftiisu wuxuu qoraa labo siyaabood oo dhinaca Jiiftada ah ("hal ayuu ku cuddoon yahay" b.110 vs "hal ayaa u caadi ah" b.113) — mashiinku wuxuu tilmaamaa labadaba isagoo isticmaalaya xaddiga b.113.',
@@ -1094,7 +1149,12 @@ const TERMS = [
   ['dhafane', 'ay, aw, ey, ew, ow — laba shaqal oo midoobay.']
 ];
 
-root.SPE_KB = { SOURCES, STATUS_LABEL, RULES, EXAMPLES, TERMS };
+/* Heerarka: 1 = ISHA XOGTA (Gaarriye + cilmi-baarayaasha ku waafaqsan); 2 = isbarbardhig kaliya (Carraale / Cali Ileeye qaybaha ka duwan / Dirkii / Johnson 1983) */
+const TIER3 = ['xeer-3', 'xeer-carraale', 'xeer-hojis', 'xeer-tirooyin', 'muran-aabbaha', 'xeer-khoolli', 'muran-erey', 'muran-geeraar'];
+RULES.forEach(r => { r.tier = TIER3.indexOf(r.id) >= 0 ? 2 : 1; });
+const TIER_LABEL = { 1: 'Heer 1 — Isha Xogta (Gaarriye + ku waafaqsan)', 2: 'Heer 2 — isbarbardhig kaliya' };
+const ALIGNED = ['G', 'O', 'M', 'J79', 'A', 'X', 'B'];
+root.SPE_KB = { SOURCES, STATUS_LABEL, RULES, EXAMPLES, TERMS, TIER_LABEL, ALIGNED };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.SPE_KB;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1386,6 +1446,7 @@ function sv(tag, attrs) {
 const $ = (s, r) => (r || document).querySelector(s);
 function toast(msg, ms) { const t = h('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(t); setTimeout(() => t.remove(), ms || 3200); }
 function download(name, mime, content) {
+  if (window.AndroidBridge && AndroidBridge.saveFile) { try { AndroidBridge.saveFile(name, mime, String(content)); return; } catch (e) { } }
   const blob = new Blob([content], { type: mime + ';charset=utf-8' }); const a = h('a', { href: URL.createObjectURL(blob), download: name });
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -1493,7 +1554,7 @@ function figDOM(f, m) {
 function gaarriyeChart(m) {
   const c = SPE.chartFor(m);
   const head = h('div', { class: 'row' }, h('span', { class: 'chip info', text: m.nameSo }), h('span', { class: 'chip mute', text: m.units + ' shaqal' }),
-    m.id === 'jiifto' ? h('span', { class: 'chip ' + (c.farcame ? 'warn' : 'ok'), text: c.farcame ? 'T — tobanley (10)' : 'B — sagaalley (9)' }) : (c.farcame ? h('span', { class: 'chip warn', text: 'farcame {1}' }) : null));
+    m.id === 'jiifto' ? h('span', { class: 'chip ' + (SPE.chartData(m).variant === 'T' ? 'warn' : 'ok'), text: SPE.chartData(m).variant === 'T' ? 'T — tobanley (10)' : 'B — sagaalley (9)' }) : (c.farcame ? h('span', { class: 'chip warn', text: 'farcame {1}' }) : null));
   return h('div', { class: 'gch' }, head, c.figs.map(f => figDOM(f, m)));
 }
 function chartGallery() {
@@ -1606,7 +1667,7 @@ function buildReportDOM(title, text, result) {
   const ul2 = h('ul'); d.rules.forEach(r => ul2.appendChild(h('li', { text: r.title + ' — ' + refText(r) + ' [' + K.STATUS_LABEL[r.status] + ']' }))); root.appendChild(ul2);
   root.appendChild(h('h2', { text: '8. Xaalada xaqiijinta' }));
   root.appendChild(h('p', { text: 'Tijaabada ugu dambeysay: ' + (d.lt ? d.lt.pass + ' ku guuleystay, ' + d.lt.fail + ' ku fashilantay, ' + d.lt.skip + ' la dhaafay (' + d.lt.when + ')' : 'weli lama socodsiin') + '.' }));
-  root.appendChild(h('p', { class: 'note', text: 'Ogeysiis: Falanqeeyahani wuxuu isticmaalaa xeerarka ku qoran saddexda buug (Barwaaqo 2007; Dirkii… 2009; Cali Ileeye 2018). Waxaa la tijaabiyay tusaalayaasha buugaagta, laakiin MA JIRO xaqiijin cilmiyeed oo madax-bannaan. Xeerarka muranka ah iyo kuwa aan la xaqiijin si cad ayaa loo calaamadeeyay. Natiijadu waa gacan-qabad, ma aha xukun.' }));
+  root.appendChild(h('p', { class: 'note', text: 'Ogeysiis: Falanqeeyahani wuxuu ku dhisan yahay Gaarriye (Xiddigta Oktoobar 1976 / Mahadho) iyo cilmi-baarayaasha ku waafaqsan (Orwin 2001, Johnson 1979, Afrax 2013; Dhaxalreeb 2007 iyo Xabag Barsheed qaybaha Gaarriye). Gaarriye iyo cilmi-baarayaasha ku waafaqsan waa Heer 1 (Isha Xogta); Carraale, Johnson 1983 iyo Dirkii waa Heer 2 (isbarbardhig kaliya). Waxaa la tijaabiyay tusaalayaasha buugaagta, laakiin MA JIRO xaqiijin cilmiyeed oo madax-bannaan. Xeerarka muranka ah iyo kuwa aan la xaqiijin si cad ayaa loo calaamadeeyay. Natiijadu waa gacan-qabad, ma aha xukun.' }));
   return root;
 }
 function reportHTML(title, text, result) {
@@ -1929,7 +1990,7 @@ function tabReport(body) {
     btn('HTML', () => download(fn('html'), 'text/html', SPE_UI.reportHTML(ST.title, ST.text, R))), btn('CSV', () => download(fn('csv'), 'text/csv', SPE_UI.reportCSV(R))),
     btn('Daabac / PDF', () => printReport())), h('p', { class: 'chip mute', text: 'PDF: dooro "Save as PDF" daabacaadda browser-ka.' })), prev));
 }
-function printReport() { let r = $('#printRoot'); r.textContent = ''; r.appendChild(SPE_UI.buildReportDOM(ST.title, ST.text, ST.result)); setTimeout(() => window.print(), 60); }
+function printReport() { let r = $('#printRoot'); r.textContent = ''; r.appendChild(SPE_UI.buildReportDOM(ST.title, ST.text, ST.result)); setTimeout(() => { if (window.AndroidBridge && AndroidBridge.print) AndroidBridge.print(); else window.print(); }, 60); }
 
 /* ---------- AI ---------- */
 const AI_PROVIDERS = { anthropic: { name: 'Anthropic (Claude)', url: 'https://api.anthropic.com/v1/messages', model: 'claude-sonnet-4-5' }, openai: { name: 'OpenAI (compatible)', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }, custom: { name: 'Backend proxy / endpoint gaar ah', url: '', model: '' } };
@@ -1987,7 +2048,7 @@ async function pageLibrary() {
 /* ---------- PAGE: knowledge base ---------- */
 function allKB(custom, notes, validation, materials) {
   const items = [];
-  K.RULES.forEach(r => items.push({ id: r.id, kind: r.kind, title: r.title, body: r.body, refs: r.refs, status: r.status, impl: r.impl, builtin: true }));
+  K.RULES.forEach(r => items.push({ tier: r.tier, id: r.id, kind: r.kind, title: r.title, body: r.body, refs: r.refs, status: r.status, impl: r.impl, builtin: true }));
   E.PROFILES.forEach(p => items.push({ id: 'god-' + p.id, kind: 'god', title: p.nameSo + (typeof p.units === 'number' ? ' — ' + p.units + ' shaqal' : ''), body: 'Jaan: ' + jaanText(p) + (p.hal ? ' · Halbeeg xarafraac: ' + p.hal.n : '') + '\n' + p.note, refs: p.src.split('+').map(s => ({ s, p: p.pages })), status: p.status, impl: 'engine', builtin: true }));
   K.TERMS.forEach((t, i) => items.push({ id: 'erey-' + i, kind: 'erey', title: t[0], body: t[1], refs: [{ s: 'X', p: '20–23; 107–117' }], status: 'sugan', impl: 'info', builtin: true }));
   K.EXAMPLES.forEach((x, i) => items.push({ id: 'tus-' + i, kind: 'tusaale', title: x.text, body: 'Jaan la filayo: ' + (E.PROFILE_BY_ID[x.expect] || {}).nameSo + (x.units ? ' (' + x.units + ' shaqal)' : '') + (x.note ? ' · ' + x.note : ''), refs: [{ s: x.s, p: x.p }], status: 'sugan', impl: 'test', builtin: true }));
@@ -2007,7 +2068,7 @@ async function pageKB() {
   const draw = () => {
     list.textContent = ''; const s = q.value.trim().toLowerCase(); let n = 0;
     items.forEach(it => {
-      if (E.getSourceMode() === 'G' && !(it.refs || []).some(r => r.s === 'G')) return;
+      if (E.getSourceMode() === 'G' && (it.tier === 2 || !(it.refs || []).some(r => K.ALIGNED.indexOf(r.s) >= 0))) return;
       if (kindSel.value && it.kind !== kindSel.value) return; if (stSel.value && it.status !== stSel.value) return;
       const hay = (it.title + ' ' + it.body + ' ' + it.note + ' ' + it.refs.map(r => r.p).join(' ')).toLowerCase(); if (s && !hay.includes(s)) return;
       if (++n > 120) return;
@@ -2015,7 +2076,7 @@ async function pageKB() {
       list.appendChild(h('div', { class: 'card kbcard ' + it.status },
         h('div', { class: 'row' }, h('b', { text: it.title }), h('span', { class: 'chip', text: it.kind }), kbChip(it.status), it.impl === 'engine' ? h('span', { class: 'chip viol', text: 'mashiinka ayuu isticmaalaa' }) : null, it.builtin ? h('span', { class: 'chip mute', text: 'asal (la ilaaliyay)' }) : null),
         h('p', { style: 'white-space:pre-wrap', text: it.body }),
-        h('div', { class: 'row' }, h('span', { class: 'chip mute', text: 'Ilaha:' }), it.refs.map(r => { const so = K.SOURCES.find(x => x.id === r.s); return h('span', { class: 'chip info', title: so ? so.title + ' — ' + so.author : '', text: (so ? ({ G: 'Mahadho (Gaarriye)', X: 'Xabag Barsheed', B: 'Dhaxalreeb II', D: 'Dirkii…' })[so.id] : 'Adeegsade') + ' b.' + r.p }); })),
+        h('div', { class: 'row' }, h('span', { class: 'chip mute', text: 'Ilaha:' }), it.refs.map(r => { const so = K.SOURCES.find(x => x.id === r.s); return h('span', { class: 'chip info', title: so ? so.title + ' — ' + so.author : '', text: (so ? ({ G: 'Mahadho (Gaarriye)', X: 'Xabag Barsheed', B: 'Dhaxalreeb II', D: 'Dirkii…', O: 'Orwin 2001', M: 'Orwin (moraic)', J79: 'Johnson 1979', A: 'Afrax 2013', J83: 'Johnson 1983' })[so.id] : 'Adeegsade') + ' b.' + r.p }); })),
         h('details', null, h('summary', { text: 'Qoraal gaar ah' }), note, h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'btn sm', on: { click: async () => { const ex = notes.find(n => n.ruleId === it.id); if (!note.value.trim()) { if (ex) await DB.del('knowledge', ex.id); } else await DB.put('knowledge', { id: ex ? ex.id : 'note-' + it.id, type: 'note', ruleId: it.id, text: note.value.slice(0, 4000), updated: now() }); toast('Qoraalka waa la keydiyay'); } } }, 'Keydi qoraalka'))),
         !it.builtin ? h('div', { class: 'row' }, h('button', { class: 'btn sm danger', on: { click: async () => { if (confirm('Tirtir?')) { await DB.del(it.validation ? 'validation' : it.material ? 'materials' : 'knowledge', it.id); go('kb'); } } } }, 'Tirtir')) : null));
     });
@@ -2117,7 +2178,7 @@ async function pageSettings() {
   const theme = h('select', { 'aria-label': 'Muuqaal', on: { change: e => { ST.cfg.theme = e.target.value; applyCfg(); } } }, [['auto', 'Otomaatig'], ['light', 'Iftiin'], ['dark', 'Mugdi']].map(([v, t]) => h('option', { value: v, text: t, selected: ST.cfg.theme === v })));
   const fs = h('input', { type: 'number', min: 14, max: 22, value: ST.cfg.fs, on: { change: e => { ST.cfg.fs = Math.max(14, Math.min(22, +e.target.value || 16)); applyCfg(); } } });
   root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Muuqaal' }), h('div', { class: 'grid g2' }, h('div', null, h('label', { text: 'Mowduuc' }), theme), h('div', null, h('label', { text: 'Cabbirka far-ka (px)' }), fs))));
-  const srcSel = h('select', { 'aria-label': 'Ilaha xogta', on: { change: e => { LS.set('srcMode', e.target.value); E.setSourceMode(e.target.value); ST.result = null; toast('Habka ilaha waa la beddelay — dib u falanqee maansada'); } } }, [['all', 'Dhammaan ilaha (Gaarriye + Cali Ileeye + Barwaaqo)'], ['G', '100% Isha Gaarriye (Mahadho 1976)']].map(([v, t]) => h('option', { value: v, text: t, selected: E.getSourceMode() === v })));
+  const srcSel = h('select', { 'aria-label': 'Ilaha xogta', on: { change: e => { LS.set('srcMode', e.target.value); E.setSourceMode(e.target.value); ST.result = null; toast('Habka ilaha waa la beddelay — dib u falanqee maansada'); } } }, [['G', 'Heer 1 — Isha Xogta: Gaarriye + ku waafaqsan (default)'], ['all', 'Isbarbardhig: dhammaan ilaha (ay ku jiraan Heer 2: Carraale, Johnson 1983, Dirkii)']].map(([v, t]) => h('option', { value: v, text: t, selected: E.getSourceMode() === v })));
   root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Ilaha xogta' }), srcSel,
     h('p', { class: 'note info', text: '100% Gaarriye: waxaa la isticmaalaa oo keliya jaanta uu Gaarriye caddeeyey (gabay, jiifto, cawsk, haan, mullaax, maqal, caddalool, geeraar) iyo dhafanaha 1|2. Jaanta kale (saar, sabaale, heello, buraanbur, kabad…), xarafraaca iyo xeerarka Cali Ileeye/Barwaaqo ma jiraan habkan. Aqoonta (KB) waxay muujisaa xeerarka G keliya.' })));
   const counts = {}; for (const s of SPE_DATA.STORES) counts[s] = await DB.count(s);
@@ -2164,8 +2225,8 @@ function defineTests() {
   // meter calculations (Carraale (alan, long))
   [['Hooyooy la\'aantaa', 5, 4], ['Hooyaba la\'aanteed', 6, 3], ['Gaagaalayaashii', 5, 4], ['Sida geed caleenloo', 6, 3], ['Habartii docdeediyo', 7, 2], ['Khamri yaanu idin hodin', 8, 1], ['Ubaxuna tin iyo cidhib', 9, 0], ['Wardheer dal wanaagsaneeydaa', 8, 4]].forEach(([s, n, L]) => t('Cabbirka miisaanka (alan, dheere)', s + ' = (' + n + ',' + L + ')', () => { const l = E.analyzeLine(s); A(l.alan === n && l.longCount === L, 'la helay (' + l.alan + ',' + l.longCount + ')'); }));
   t('Cabbirka miisaanka', 'Hojis=12 iyo hooris=8 (gabay)', () => { ['Adhi waa dhallaan iyo haween dhimiradiisiiye', 'Lo\'da dhiiqda laga maala iyo dhayda iyo xoorku'].forEach(s => { const m = E.analyzeLine(s).matches.find(x => x.id === 'gabay'); A(m.hojis === 12 && m.hooris === 8 && m.hoorisN === 6 && m.hoorisLong === 2, 'hojis ' + m.hojis + ' hooris ' + m.hooris); }); });
-  t('Cabbirka miisaanka', 'Dhacdooyinka farcame: gabay 21 (Waxaan dood…)', () => { const m = E.analyzeLine('Waxaan dood kaftana sheeko aan, ugu daleeyaaba').matches[0]; A(m.id === 'gabay' && m.units === 21 && m.farcame !== null); });
-  t('Cabbirka miisaanka', 'Jiifto + farcame = 10 (Haddaan kuu darnaan jiray)', () => { const l = E.analyzeLine('Haddaan kuu darnaan jiray'); A(l.matches.some(m => m.id === 'jiifto' && m.units === 10 && m.farcame !== null), E.seqToStr(l.seq) + ' ' + l.matches.map(m => m.id + (m.farcame !== null ? '+f' : ''))); });
+  t('Cabbirka miisaanka', 'Gabay 21 (T bidix, Gaarriye Tusaha 7) (Waxaan dood…)', () => { const m = E.analyzeLine('Waxaan dood kaftana sheeko aan, ugu daleeyaaba').matches[0]; A(m.id === 'gabay' && m.units === 21); });
+  t('Cabbirka miisaanka', 'Jiifto T = 10 (Haddaan kuu darnaan jiray)', () => { const l = E.analyzeLine('Haddaan kuu darnaan jiray'); A(l.matches.some(m => m.id === 'jiifto' && m.units === 10), E.seqToStr(l.seq) + ' ' + l.matches.map(m => m.id + (m.farcame !== null ? '+f' : ''))); });
   // parsing
   t('Falanqaynta sadarka', 'Sadar madhan → empty', () => A(E.analyzeLine('   ').empty));
   t('Falanqaynta sadarka', 'Calaamadaha (\',-,.,!) ma burburiyaan', () => A(E.analyzeLine('Lo\'da, dhiiqda! laga-maala.').alan === 8, String(E.analyzeLine('Lo\'da, dhiiqda! laga-maala.').alan)));
@@ -2189,6 +2250,14 @@ function defineTests() {
   t('Jaantusyada', 'Profile aan buugga jaantus ku lahayn wuxuu helaa jaantus la soo saaray', () => { const m = E.analyzeLine('Dayo Faaraxeey hee dheh').matches[0]; const c = E.chartFor(m); A(c.figs.length > 0 && c.figs.every(f => f.spec)); });
   t('Habka ilaha', '100% Gaarriye: heello/buraanbur laguma qiyaaso', () => { E.setSourceMode('G'); const ids = E.activeProfiles().map(p => p.id); E.setSourceMode('all'); A(ids.indexOf('heello') < 0 && ids.indexOf('buraanbur') < 0 && ids.indexOf('jiifto') >= 0 && ids.indexOf('cawsk') >= 0); });
   t('Habka ilaha', '100% Gaarriye: tusaalayaasha G dhammaan way sax yihiin', () => { E.setSourceMode('G'); const bad = SPE_KB.EXAMPLES.filter(x => x.s === 'G').filter(x => !(E.analyzeLine(x.text).matches || []).some(m => m.id === x.expect)); E.setSourceMode('all'); A(bad.length === 0, bad.map(b => b.text).join('|')); });
+  t('Korpus Gaarriye', 'Tusaalayaasha Mahadho (b.50–56): 20 sadar oo dhan waxay la gashaa foomkooda (APK ma khaldo)', () => { const C = [["Gobannimada hawlyari", "jiifto"], ["Ninna kuma helaayee", "jiifto"], ["Danihiinna haybshoo", "jiifto"], ["Khamri yaanu idin hodin", "jiifto"], ["Haddii aad lib doon tahay", "jiifto"], ["Hawlahaa la badiyaa", "jiifto"], ["Cabdi ma laha saaxiib", "jiifto"], ["Saaxiib malaha Cabdi", "jiifto"], ["Lama oggola hadalloo", "jiifto"], ["Hadal lama oggola oo", "jiifto"], ["Haantii qabooy qoor yar", "haan"], ["Qoolaaligey baratay", "haan"], ["Cawskanow sabool diidow", "cawsk"], ["Yaan suuqa lagu dhiginoo", "cawsk"], ["Soddon lagugu baayicinoo", "cawsk"], ["Yaa sameeyey lagu odhanneey", "cawsk"], ["Naa laago laago", "mullaax"], ["Naa laan galoola", "mullaax"], ["Maqaleey warlaay", "maqal"], ["Ma laguu warramay", "maqal"]]; const bad = C.filter(([tx, id]) => !E.analyzeLine(tx).matches.some(m => m.id === id)).map(c => c[0]); A(bad.length === 0, bad.join(' | ')); });
+  t('Heerarka ilaha', 'Ilaha oo dhan waxay leeyihiin heer (1/2)', () => A(K.SOURCES.every(x => [1, 2].indexOf(x.tier) >= 0), K.SOURCES.filter(x => !x.tier).map(x => x.id).join(',')));
+  t('Heerarka ilaha', 'Carraale / Johnson 1983 / Dirkii = Heer 2 (isbarbardhig)', () => A(['D', 'J83'].every(id => K.SOURCES.find(x => x.id === id).tier === 2)));
+  t('Heerarka ilaha', 'Heer 1 = Isha Xogta: Gaarriye + Orwin, Johnson 1979, Afrax, Xabag, Dhaxalreeb', () => A(['G', 'O', 'M', 'J79', 'A', 'X', 'B'].every(id => K.SOURCES.find(x => x.id === id).tier === 1)));
+  t('Heerarka ilaha', 'Xeerarka oo dhan waxay leeyihiin heer; Heer 2 waa Carraale/isbarbardhig', () => A(K.RULES.every(r => [1, 2].indexOf(r.tier) >= 0) && K.RULES.filter(r => r.tier === 2).every(r => r.refs.some(x => x.s === 'D' || x.s === 'X' || x.s === 'B' || x.s === 'J83'))));
+  t('Heerarka ilaha', 'Xeerka Orwin 2001 (shibbanayaasha Gaarriye) jira', () => A(!!K.RULES.find(r => r.id === 'o-shibbane-1976a' && r.refs.some(x => x.s === 'O'))));
+  t('Heerarka ilaha', 'Dalab ≠ deelqaaf: deelqaaf waa xarafraac, ma aha miisaan', () => { const r = K.RULES.find(r => r.id === 'dalab-vs-deelqaaf'); A(!!r && r.kind === 'xarafraac' && /xarafraac/.test(r.body)); });
+  t('Heerarka ilaha', 'Habka G: xeerarka Heer 2 laguma muujiyo aqoonta', () => { E.setSourceMode('G'); const shown = K.RULES.filter(it => !(it.tier === 2 || !it.refs.some(r => K.ALIGNED.indexOf(r.s) >= 0))); E.setSourceMode('all'); A(shown.length > 0 && shown.every(r => r.tier === 1)); });
   t('Habka ilaha', '100% Gaarriye: dhafane habka Cali lama oggola', () => { E.setSourceMode('G'); E.setDiphthongMode('cali'); const v = E.analyzeWord('haybsan').nuclei[0].v; E.setSourceMode('all'); A(v === 'V'); });
   t('Shaqallada', '-ay erey-dhammaad = 1/2 (aan go\'aamin)', () => A(E.analyzeWord('hadday').nuclei[1].v === 'V'));
   // alliteration + ending
@@ -2288,15 +2357,26 @@ function noteCompute(text, prev) {
   return { text, l, ids, min: l.unitsMin, max: l.unitsMax, empty: l.empty, msg };
 }
 async function pageNote() {
-  const root = h('div', { class: 'nwrap' });
+  const root = h('div', { class: 'nwrap v2' });
   const dom = h('span', { class: 'chip mute', text: 'Godka: —' });
+  const swState = { G: LS.get('swG', true) !== false, T2: LS.get('swT2', false) === true };
+  const modeOf = () => swState.G && swState.T2 ? 'all' : swState.G ? 'G' : swState.T2 ? 'other' : 'none';
+  E.setSourceMode(modeOf() === 'none' ? 'G' : modeOf());
+  const mkSw = (key, lsKey, label, sub) => { const inp = h('input', { type: 'checkbox', role: 'switch', 'aria-label': label }); inp.checked = swState[key]; inp.addEventListener('change', () => { swState[key] = inp.checked; LS.set(lsKey, inp.checked); applySw(); }); return h('label', { class: 'sw' }, inp, h('span', { class: 'trk' }), h('span', null, h('b', { text: label }), ' ', h('small', { text: sub }))); };
+  const swCard = h('div', { class: 'card nsw', id: 'nsw' },
+    mkSw('G', 'swG', 'Gaarriye', '(Heer 1 — Gaarriye + ku waafaqsan)'),
+    mkSw('T2', 'swT2', 'Xeerarka kale', '(Heer 2 — Carraale, Dirkii, Johnson 1983; isbarbardhig)'));
+  const swNote = h('span', { class: 'chip mute', id: 'swNote' }); swCard.appendChild(swNote);
+  root.appendChild(swCard);
   const ta = h('textarea', { class: 'ntext', id: 'noteText', spellcheck: 'false', wrap: 'off', 'aria-label': 'Note maansada', placeholder: 'Qor maansada halkan… sadar kasta godkiisa ayaa live u muuqanaya', value: ST.text || '' });
   const gut = h('div', { class: 'ngut', 'aria-hidden': 'true' });
   const head = h('div', { class: 'row nhead' }, h('b', { text: 'Note' }), dom, h('span', { style: 'flex:1' }),
     h('button', { class: 'btn sm', on: { click: async () => { ST.text = ta.value; await savePoem(); } } }, 'Keydi'),
     h('button', { class: 'btn sm', on: { click: async () => { ST.text = ta.value; await doAnalyze(); ST.tab = 'lines'; ST.sel = null; go('analyze'); } } }, 'Falanqayn buuxda'));
   const fix = h('div', { class: 'card nfix', id: 'nfix' });
-  root.appendChild(h('div', { class: 'card ncard' }, head, h('div', { class: 'nbox' }, gut, ta))); root.appendChild(fix);
+  root.appendChild(h('div', { class: 'card ncard' }, head, h('div', { class: 'nbox' }, gut, ta)));
+  const bar = h('div', { class: 'card nbar', id: 'nbar' });
+  root.appendChild(h('div', { class: 'nrow' }, fix, bar));
   let cache = [], cur = 0, domId = null, tmr, dtmr; const lineResultCache = new Map();
   const setCur = () => { cur = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; };
   function gutter() {
@@ -2312,7 +2392,7 @@ async function pageNote() {
   }
   function renderFix() {
     fix.textContent = ''; const x = cache[cur];
-    fix.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: 'Sixida sadarka ' + (cur + 1) }), x && !x.empty ? h('span', { class: 'chip mute', text: (x.min === x.max ? x.min : x.min + '–' + x.max) + ' shaqal · ' + x.l.alan + ' alan' }) : ''));
+    fix.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: 'Jaantuska — sadarka ' + (cur + 1) }), x && !x.empty ? h('span', { class: 'chip mute', text: (x.min === x.max ? x.min : x.min + '–' + x.max) + ' shaqal · ' + x.l.alan + ' alan' }) : ''));
     if (!x || x.empty) { fix.appendChild(h('p', { class: 'chip mute', text: 'Qor sadar — godkiisa halkan ayaa lagu muujin doonaa.' })); return; }
     fix.appendChild(h('p', { class: 'poemline', text: x.text.trim() }));
     const m = x.msg || { k: 'ok', t: 'Waafaqsan: ' + x.l.matches.map(q => noteName(q.id) + ' ' + q.units).join(' / ') };
@@ -2320,11 +2400,46 @@ async function pageNote() {
     if (domId && x.ids.length && !x.ids.includes(domId)) fix.appendChild(h('div', { class: 'nmsg warn', text: 'Ka baxsan godka maansada (' + noteName(domId) + '): sadarkan wuxuu u dhigmaa ' + x.l.matches.map(q => noteName(q.id)).join(' / ') + '.' }));
     fix.appendChild(h('div', { class: 'mono', text: 'Isku-xigga: ' + E.seqToStr(x.l.seq) }));
     const m0 = x.l.matches.find(q => q.id === domId) || x.l.matches[0];
+    if (m0) fix.appendChild(h('div', { class: 'row', style: 'margin-bottom:6px' }, h('span', { class: 'chip ' + (E.G_IDS.indexOf(m0.id) >= 0 ? 'ok' : 'mute'), text: E.G_IDS.indexOf(m0.id) >= 0 ? 'Isha: Gaarriye (Heer 1)' : 'Isha: Heer 2 (isbarbardhig)' })));
     if (m0) fix.appendChild(gaarriyeChart(m0));
     else if (x.l.closest && x.l.closest.expected) fix.appendChild(h('div', { class: 'mono', text: 'Waa inuu ahaado (' + x.l.closest.nameSo + '): ' + E.seqToStr(x.l.closest.expected) }));
   }
+  function renderBar() {
+    bar.textContent = '';
+    bar.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: 'Dhererka sadarrada (shaqal)' }), h('span', { class: 'chip mute', text: domId ? 'La rabay: ' + noteName(domId) + ' ' + ((E.PROFILE_BY_ID[domId] || {}).units) : 'Jaan lama go\'aamin' })));
+    const L = cache.map((x, i) => ({ x, i })).filter(o => !o.x.empty);
+    if (!L.length) { bar.appendChild(h('p', { class: 'chip mute', text: 'Qor sadar — bar-ka dhererka halkan ayuu ka muuqan doonaa.' })); return; }
+    const exp = domId && typeof (E.PROFILE_BY_ID[domId] || {}).units === 'number' ? E.PROFILE_BY_ID[domId].units : null;
+    const maxU = Math.max(12, exp || 0, ...L.map(o => o.x.max));
+    const bw = Math.max(10, Math.min(34, Math.floor(520 / L.length))), W = 46 + L.length * (bw + 4), H = 230, base = H - 26, top = 14;
+    const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Bar toosan oo muujinaya dhererka sadar kasta' });
+    [0, Math.round(maxU / 2), maxU].forEach(t => { const y = base - (t / maxU) * (base - top); svg.appendChild(sv('line', { x1: 34, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); svg.appendChild(sv('text', { x: 30, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--mute)' }, String(t))); });
+    L.forEach((o, k) => {
+      const x0 = 40 + k * (bw + 4), hh = (o.x.max / maxU) * (base - top), hmin = (o.x.min / maxU) * (base - top);
+      const ok = o.x.ids.length > 0 && (!domId || o.x.ids.indexOf(domId) >= 0);
+      const col = !o.x.ids.length ? 'var(--bad)' : ok ? 'var(--ok,#2a7)' : 'var(--warn,#c80)';
+      const r = sv('rect', { x: x0, y: base - hh, width: bw, height: hh, rx: 3, fill: col, opacity: o.x.min === o.x.max ? 1 : .55, style: 'cursor:pointer', tabindex: 0 });
+      if (o.i === cur) { r.setAttribute('stroke', 'var(--fg,#222)'); r.setAttribute('stroke-width', 2.5); }
+      r.appendChild(sv('title', null, 'Sadar ' + (o.i + 1) + ': ' + (o.x.min === o.x.max ? o.x.min : o.x.min + '–' + o.x.max) + ' shaqal' + (o.x.ids.length ? ' · ' + o.x.ids.map(noteName).join(' / ') : ' · jaan ma dhigmin')));
+      const go = () => { const ls = ta.value.split('\n'); let p = 0; for (let j = 0; j < o.i; j++) p += ls[j].length + 1; ta.focus(); ta.setSelectionRange(p, p); setCur(); gutter(); renderFix(); renderBar(); };
+      r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      svg.appendChild(r);
+      if (o.x.min !== o.x.max) svg.appendChild(sv('line', { x1: x0, x2: x0 + bw, y1: base - hmin, y2: base - hmin, stroke: 'var(--fg,#222)', 'stroke-width': 1.5 }));
+      svg.appendChild(sv('text', { x: x0 + bw / 2, y: H - 10, 'text-anchor': 'middle', 'font-size': 9, fill: o.i === cur ? 'var(--fg,#222)' : 'var(--mute)', 'font-weight': o.i === cur ? 700 : 400 }, String(o.i + 1)));
+    });
+    if (exp) { const y = base - (exp / maxU) * (base - top); svg.appendChild(sv('line', { x1: 34, x2: W, y1: y, y2: y, stroke: 'var(--accent2,#C18A4D)', 'stroke-dasharray': '5 4', 'stroke-width': 1.6 })); svg.appendChild(sv('text', { x: W - 2, y: y - 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--accent2,#C18A4D)' }, noteName(domId) + ' ' + exp)); }
+    bar.appendChild(svg);
+    bar.appendChild(h('div', { class: 'row', style: 'gap:10px;font-size:.75rem;color:var(--mute)' }, h('span', { text: '■ cagaar = waafaqsan' }), h('span', { text: '■ jaalle = godka kale' }), h('span', { text: '■ casaan = jaan ma dhigmin' }), h('span', { text: 'cirro = 1/2 (dhafane)' })));
+  }
+  function applySw() {
+    const md = modeOf(); lineResultCache.clear();
+    if (md !== 'none') E.setSourceMode(md);
+    swNote.textContent = md === 'G' ? 'Habka: Gaarriye kaliya' : md === 'other' ? 'Habka: Heer 2 kaliya (isbarbardhig)' : md === 'all' ? 'Habka: Gaarriye + Heer 2' : 'Dooro ugu yaraan hal ilo';
+    update();
+  }
   function update() {
     const lines = ta.value.split('\n');
+    if (modeOf() === 'none') { cache = lines.map(tx => ({ text: tx, empty: true, ids: [] })); domId = null; dom.textContent = 'Godka: —'; dom.className = 'chip mute'; gutter(); fix.textContent = ''; fix.appendChild(h('div', { class: 'nmsg warn', text: 'Labada switch waa OFF — shid Gaarriye ama Xeerarka kale.' })); renderBar(); return; }
     cache = lines.map(tx => {
       if (!tx.trim()) return { text: tx, empty: true, ids: [] };
       // Cache by exact line content, never by row index: insertions/deletions cannot shift another line's result.
@@ -2337,17 +2452,17 @@ async function pageNote() {
     const cnt = {}, n = cache.filter(x => !x.empty).length; cache.forEach(x => x.ids.forEach(id => { cnt[id] = (cnt[id] || 0) + 1; }));
     domId = null; Object.keys(cnt).forEach(id => { if (!domId || cnt[id] > cnt[domId] || (cnt[id] === cnt[domId] && E.PROFILES.findIndex(p => p.id === id) < E.PROFILES.findIndex(p => p.id === domId))) domId = id; });
     dom.textContent = domId ? 'Godka: ' + noteName(domId) + ' (' + cnt[domId] + '/' + n + ' sadar)' : 'Godka: —'; dom.className = 'chip ' + (domId && cnt[domId] === n ? 'ok' : domId ? 'warn' : 'mute');
-    gutter(); renderFix();
+    gutter(); renderFix(); renderBar();
   }
   ta.addEventListener('input', () => { ST.text = ta.value; clearTimeout(tmr); tmr = setTimeout(() => { setCur(); update(); }, 160); clearTimeout(dtmr); dtmr = setTimeout(persistDraft, 800); });
-  ['keyup', 'click', 'select'].forEach(ev => ta.addEventListener(ev, () => { const c = cur; setCur(); if (c !== cur) { gutter(); renderFix(); } }));
+  ['keyup', 'click', 'select'].forEach(ev => ta.addEventListener(ev, () => { const c = cur; setCur(); if (c !== cur) { gutter(); renderFix(); renderBar(); } }));
   ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
-  setTimeout(update, 0);
+  setTimeout(applySw, 0);
   return root;
 }
 
 async function boot() {
-  E.setSourceMode(LS.get('srcMode', 'all')); applyCfg(); matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (ST.cfg.theme === 'auto') applyCfg(); });
+  E.setSourceMode(LS.get('swG', true) === false ? (LS.get('swT2', false) ? 'other' : 'G') : (LS.get('swT2', false) ? 'all' : 'G')); applyCfg(); matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (ST.cfg.theme === 'auto') applyCfg(); });
   await DB.open(); buildNav();
   const bu = LS.get('backendUrl', ''); if (bu) RemoteAdapter.base = bu;
   try { const d = await DB.get('settings', 'draft'); if (d && d.text) { ST.title = d.title || ''; ST.text = d.text; } } catch (e) { }

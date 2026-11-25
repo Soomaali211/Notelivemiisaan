@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'so.maansada.analyzer'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'so.maansada.analyzer'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        sideload {   // furaha fayl-ka lagu rakibo (sideload) — MA AHA Google Play
+            storeFile file('sideload.keystore')
+            storePassword 'maansada'
+            keyAlias 'maansada'
+            keyPassword 'maansada'
+        }
+    }
+    buildTypes {
+        debug   { signingConfig signingConfigs.sideload }
+        release { signingConfig signingConfigs.sideload; minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
