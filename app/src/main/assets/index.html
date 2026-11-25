@@ -248,6 +248,16 @@ details summary{cursor:pointer;font-weight:600}
 }
 
 
+/* Banner: godka maansada + boqolkiiba */
+.gban{margin-bottom:12px;display:grid;grid-template-columns:1fr minmax(150px,260px);gap:6px 18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);border-left:6px solid var(--mute)}
+.gban.ok{border-left-color:var(--ok,#2a7)}.gban.warn{border-left-color:var(--warn,#c80)}.gban.bad{border-left-color:var(--bad,#b22)}
+.gban small{display:block;color:var(--mute);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+.gban .gbt b{font-family:var(--serif);font-size:1.45rem;line-height:1.2}
+.gban .gbp{display:flex;align-items:center;gap:10px}.gban .gbp>b{font-size:1.6rem;min-width:3.2ch;text-align:right}
+.gban .gbar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.gban .gbar i{display:block;height:100%;background:var(--mute)}
+.gban.ok .gbar i{background:var(--ok,#2a7)}.gban.warn .gbar i{background:var(--warn,#c80)}.gban.bad .gbar i{background:var(--bad,#b22)}
+.gban .gbs{grid-column:1/-1;color:var(--mute);font-size:.82rem}
+@media(max-width:560px){.gban{grid-template-columns:1fr}}
 /* Note Live v2: switches kor, sanduuq, hoosna laba card (jaantus + bar toosan) */
 .nwrap.v2{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important;gap:12px}
 .nsw{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 14px}
@@ -1824,6 +1834,20 @@ async function pageAnalyze() {
   return root;
 }
 
+function godBanner(title, frac, sub, kind) {
+  const p = Math.max(0, Math.min(100, Math.round(frac * 100)));
+  return h('div', { class: 'gban ' + kind, role: 'status' },
+    h('div', { class: 'gbt' }, h('small', { text: 'Godka maansada' }), h('b', { text: title })),
+    h('div', { class: 'gbp' }, h('b', { text: p + '%' }), h('div', { class: 'gbar', role: 'img', 'aria-label': p + ' boqolkiiba' }, h('i', { style: 'width:' + p + '%' }))),
+    h('div', { class: 'gbs', text: sub }));
+}
+function godBannerFromSummary(S) {
+  const v = S.verdict, n = S.lineCount, nm = id => E.PROFILE_BY_ID[id].nameSo.split(' (')[0];
+  if (!v || v.kind === 'empty') return godBanner('—', 0, 'Sadarro la falanqeeyo ma jiraan.', 'mute');
+  if (v.kind === 'likely') return godBanner(nm(v.id), v.coverage, Math.round(v.coverage * n) + ' ka mid ah ' + n + ' sadar ayaa waafaqsan godkan' + (v.weak ? ' · digniin: nooc kale ayaa isla tiro leh' : '') + '.', v.coverage >= .9 ? 'ok' : 'warn');
+  if (v.kind === 'tie') return godBanner(v.ids.map(nm).join(' / '), v.coverage, 'Isle\'eg: ' + v.ids.length + ' god ayaa isla tiro sadarro la waafaqsan.', 'warn');
+  return godBanner('Lama go\'aamin', v.best ? v.best.coverage : 0, v.best ? 'Ugu dhow: ' + nm(v.best.id) + ' (' + v.best.lines + '/' + n + ' sadar) — wax ka yar 60%.' : 'Jaan la sugay lama helin.', 'bad');
+}
 function verdictNode(S) {
   const v = S.verdict; const box = h('div');
   if (v.kind === 'empty') return h('p', { text: 'Sadarro la falanqeeyo ma jiraan.' });
@@ -1837,6 +1861,7 @@ function verdictNode(S) {
 
 function renderResult(host) {
   host.textContent = ''; const R = ST.result; if (!R) return; const S = R.summary;
+  host.appendChild(godBannerFromSummary(S));
   host._rr = true; if (isMobile()) { if (!R.lines.some(x => x.no === ST.sel)) { const f = R.lines.find(x => !x.empty); ST.sel = f ? f.no : null; } return mobileResult(host); }
   if (!R.lines.some(x => x.no === ST.sel)) { const f = R.lines.find(x => !x.empty); ST.sel = f ? f.no : null; }
   const sum = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Soo koobid' }), h('button', { class: 'btn sm primary', on: { click: () => ST.newAn && ST.newAn() } }, '+ Falanqayn cusub')), verdictNode(S),
@@ -2367,7 +2392,7 @@ async function pageNote() {
     mkSw('G', 'swG', 'Gaarriye', '(Heer 1 — Gaarriye + ku waafaqsan)'),
     mkSw('T2', 'swT2', 'Xeerarka kale', '(Heer 2 — Carraale, Dirkii, Johnson 1983; isbarbardhig)'));
   const swNote = h('span', { class: 'chip mute', id: 'swNote' }); swCard.appendChild(swNote);
-  root.appendChild(swCard);
+  const ban = h('div', { id: 'nban' }); root.appendChild(ban); root.appendChild(swCard);
   const ta = h('textarea', { class: 'ntext', id: 'noteText', spellcheck: 'false', wrap: 'off', 'aria-label': 'Note maansada', placeholder: 'Qor maansada halkan… sadar kasta godkiisa ayaa live u muuqanaya', value: ST.text || '' });
   const gut = h('div', { class: 'ngut', 'aria-hidden': 'true' });
   const head = h('div', { class: 'row nhead' }, h('b', { text: 'Note' }), dom, h('span', { style: 'flex:1' }),
@@ -2439,7 +2464,7 @@ async function pageNote() {
   }
   function update() {
     const lines = ta.value.split('\n');
-    if (modeOf() === 'none') { cache = lines.map(tx => ({ text: tx, empty: true, ids: [] })); domId = null; dom.textContent = 'Godka: —'; dom.className = 'chip mute'; gutter(); fix.textContent = ''; fix.appendChild(h('div', { class: 'nmsg warn', text: 'Labada switch waa OFF — shid Gaarriye ama Xeerarka kale.' })); renderBar(); return; }
+    if (modeOf() === 'none') { cache = lines.map(tx => ({ text: tx, empty: true, ids: [] })); domId = null; dom.textContent = 'Godka: —'; dom.className = 'chip mute'; ban.textContent = ''; ban.appendChild(godBanner('—', 0, 'Labada switch waa OFF.', 'mute')); gutter(); fix.textContent = ''; fix.appendChild(h('div', { class: 'nmsg warn', text: 'Labada switch waa OFF — shid Gaarriye ama Xeerarka kale.' })); renderBar(); return; }
     cache = lines.map(tx => {
       if (!tx.trim()) return { text: tx, empty: true, ids: [] };
       // Cache by exact line content, never by row index: insertions/deletions cannot shift another line's result.
@@ -2451,7 +2476,8 @@ async function pageNote() {
     });
     const cnt = {}, n = cache.filter(x => !x.empty).length; cache.forEach(x => x.ids.forEach(id => { cnt[id] = (cnt[id] || 0) + 1; }));
     domId = null; Object.keys(cnt).forEach(id => { if (!domId || cnt[id] > cnt[domId] || (cnt[id] === cnt[domId] && E.PROFILES.findIndex(p => p.id === id) < E.PROFILES.findIndex(p => p.id === domId))) domId = id; });
-    dom.textContent = domId ? 'Godka: ' + noteName(domId) + ' (' + cnt[domId] + '/' + n + ' sadar)' : 'Godka: —'; dom.className = 'chip ' + (domId && cnt[domId] === n ? 'ok' : domId ? 'warn' : 'mute');
+    dom.textContent = domId ? 'Godka: ' + noteName(domId) + ' · ' + Math.round(cnt[domId] / n * 100) + '% (' + cnt[domId] + '/' + n + ')' : 'Godka: —';
+    ban.textContent = ''; ban.appendChild(domId ? godBanner(noteName(domId), cnt[domId] / n, cnt[domId] + ' ka mid ah ' + n + ' sadar ayaa waafaqsan' + (cnt[domId] < n ? ' · ' + (n - cnt[domId]) + ' sadar ayaa ka baxsan godka' : ' · dhammaan sadarradu waa sax') + '.', cnt[domId] === n ? 'ok' : cnt[domId] / n >= .6 ? 'warn' : 'bad') : godBanner('—', 0, n ? 'Jaan lama go\'aamin — hubi sadarrada.' : 'Qor sadar si godka loo ogaado.', 'mute')); dom.className = 'chip ' + (domId && cnt[domId] === n ? 'ok' : domId ? 'warn' : 'mute');
     gutter(); renderFix(); renderBar();
   }
   ta.addEventListener('input', () => { ST.text = ta.value; clearTimeout(tmr); tmr = setTimeout(() => { setCur(); update(); }, 160); clearTimeout(dtmr); dtmr = setTimeout(persistDraft, 800); });
