@@ -335,6 +335,31 @@ details summary{cursor:pointer;font-weight:600}
   body.note-keyboard-open .nwrap.v2 .ntext{min-height:100px;font-size:.96rem}
 }
 
+
+/* v8: switch dhuuban oo jiif ah (Gaarriye | Xeerarka kale) — had iyo jeer muuqda, xataa keyboard furan */
+.nsw{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;padding:4px 10px!important;min-height:36px;margin:0 0 8px;position:sticky;top:58px;z-index:40;border-radius:14px!important;overflow:hidden}
+.nsw .sw{font-size:.8rem;gap:6px;white-space:nowrap;flex:1 1 0;min-width:0}
+.nsw .sw .trk{width:34px;height:20px}
+.nsw .sw .trk::after{top:3px;left:3px;width:14px;height:14px}
+.nsw .sw input:checked+.trk::after{transform:translateX(14px)}
+.nsw .sw small,.nsw #swNote{display:none}
+@media(max-width:860px){
+  body.note-keyboard-open .nwrap.v2 #nsw{display:flex!important}
+  body.note-keyboard-open .nwrap.v2 .nrow{top:98px}
+  /* Falanqayn: tab-yo */
+  .mseg{display:flex;gap:4px;overflow-x:auto;position:sticky;top:98px;z-index:35;background:var(--bg1);padding:5px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+  .mseg button{flex:1;border:0;background:transparent;color:var(--ink2);font:600 .8rem var(--sans);padding:8px 6px;border-radius:10px;white-space:nowrap;cursor:pointer}
+  .mseg button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+  .ibar,.ibar .row{flex-wrap:nowrap!important}.ibar{padding:6px 10px!important;gap:6px!important}.ibar .btn{padding:6px 10px}
+  #psub{display:none}
+  .mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .mstats div{background:var(--card);border-radius:14px;padding:8px 4px;text-align:center;box-shadow:var(--shadow)}
+  .mstats b{display:block;font:700 1.05rem var(--serif)}.mstats span{font-size:.66rem;color:var(--mute)}
+  .mfl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .mfl button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font:.78rem var(--sans);cursor:pointer}
+  .mfl button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+}
+
 /* Note Live charts: clean, compact, auto-fit presentation */
 .nwrap.v2 .nrow {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2038,9 +2063,14 @@ async function pageAnalyze() {
       h('button', { class: 'btn', on: { click: () => { ta.value = EXAMPLE_G; ST.text = ta.value; ST.title = 'Tusaale gabay'; title.value = ST.title; updCount(); } } }, 'Tusaale gabay'),
       h('button', { class: 'btn', on: { click: () => { ta.value = EXAMPLE; ST.text = ta.value; ST.title = 'Tusaale jiifto'; title.value = ST.title; updCount(); } } }, 'Tusaale jiifto')));
   const bar = h('div', { class: 'card ibar', id: 'ibar', hidden: true });
-  const setCollapsed = c => { inputCard.classList.toggle('collapsed', c); bar.hidden = !c; if (c) { bar.textContent = ''; bar.appendChild(h('span', { class: 'ibt', text: (ST.title || 'Maanso aan magac lahayn') + ' · ' + ta.value.split('\n').filter(x => x.trim()).length + ' sadar' })); bar.appendChild(h('span', { class: 'row' }, h('button', { class: 'btn sm primary', on: { click: () => ST.newAn() } }, '+ Falanqayn cusub'), h('button', { class: 'btn sm', on: { click: async () => { ST.text = ta.value; await savePoem(); } } }, 'Keydi'), h('button', { class: 'btn sm', on: { click: () => { setCollapsed(false); ta.focus(); } } }, 'Wax ka beddel qoraalka'))); } };
+  const setCollapsed = c => { inputCard.classList.toggle('collapsed', c); bar.hidden = !c; if (c) { bar.textContent = ''; bar.appendChild(h('span', { class: 'ibt', text: (ST.title || 'Maanso aan magac lahayn') + ' · ' + ta.value.split('\n').filter(x => x.trim()).length + ' sadar' })); bar.appendChild(h('span', { class: 'row' }, h('button', { class: 'btn sm primary', on: { click: () => ST.newAn() } }, '+ Cusub'), h('button', { class: 'btn sm', 'aria-label': 'Keydi', on: { click: async () => { ST.text = ta.value; await savePoem(); } } }, 'Keydi'), h('button', { class: 'btn sm', 'aria-label': 'Wax ka beddel qoraalka', on: { click: () => { setCollapsed(false); ta.focus(); } } }, '✎'))); } };
   ST.collapse = setCollapsed;
   ST.newAn = () => { ST.title = ''; ST.text = ''; ST.poemId = null; ST.result = null; ST.sel = null; ta.value = ''; title.value = ''; updCount(); out.textContent = ''; setCollapsed(false); ta.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const swSt = { G: LS.get('swG', true) !== false, T2: LS.get('swT2', false) === true };
+  const swMode = () => swSt.G && swSt.T2 ? 'all' : swSt.G ? 'G' : swSt.T2 ? 'other' : 'none';
+  const swEl = (key, lsKey, label) => { const inp = h('input', { type: 'checkbox', role: 'switch', 'aria-label': label }); inp.checked = swSt[key]; inp.addEventListener('change', async () => { swSt[key] = inp.checked; LS.set(lsKey, inp.checked); const md = swMode(); if (md === 'none') { toast('Dooro ugu yaraan hal ilo.'); return; } E.setSourceMode(md); if (ST.text && ST.text.trim() && ST.result) { await doAnalyze(); renderResult(out); } }); return h('label', { class: 'sw' }, inp, h('span', { class: 'trk' }), h('span', null, h('b', { text: label }))); };
+  const swBar = h('div', { class: 'card nsw', id: 'asw' }, swEl('G', 'swG', 'Gaarriye'), swEl('T2', 'swT2', 'Xeerarka kale'));
+  root.appendChild(swBar);
   root.appendChild(inputCard); root.appendChild(bar);
   root.appendChild(out);
   if (ST.result) { ST.tab = 'lines'; renderResult(out); setCollapsed(true); }
@@ -2097,18 +2127,41 @@ const isMobile = () => window.matchMedia('(max-width:860px)').matches;
 function mobileResult(host) {
   const R = ST.result, S = R.summary, ne = R.lines.filter(x => !x.empty);
   const top = S.ranking[0]; const avg = ne.length ? (ne.reduce((a, l) => a + (l.unitsMin + l.unitsMax) / 2, 0) / ne.length).toFixed(1) : '—';
-  const met = (n, l) => h('div', { class: 'card stat' }, h('b', { text: n }), h('span', { text: l }));
-  host.appendChild(h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Soo koobid' }), h('button', { class: 'btn sm primary', on: { click: () => ST.newAn && ST.newAn() } }, '+ Falanqayn cusub')), verdictNode(S)));
-  host.appendChild(h('div', { class: 'grid g4' }, met(ne.length, 'Sadarro'), met(top ? top.nameSo.split(' (')[0] : '—', 'Jaanka ugu badan'), met(top ? Math.round(top.coverage * 100) + '%' : '—', 'Daboolka'), met(avg, 'Shaqal celcelis')));
-  host.appendChild(h('div', { class: 'card' }, h('h3', { text: 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => { ST.sel = l.no; renderResult(host); }), h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--c-xag)' }), 'waafaqsan'), h('span', null, h('i', { style: 'background:var(--info)' }), 'farcame'))));
-  const insp = h('div', { class: 'card', id: 'insp' }); renderInspector(insp); host.appendChild(insp);
-  const list = h('div', { class: 'card' }, h('h3', { text: 'Falanqayn sadar-sadar (' + ne.length + ')' }));
-  R.lines.slice(0, ST.shown).forEach(l => { if (l.empty) return; list.appendChild(h('button', { class: 'lcard' + (ST.sel === l.no ? ' sel' : ''), 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = l.no; renderInspector(insp); list.querySelectorAll('.lcard').forEach(b => b.classList.toggle('sel', b.getAttribute('aria-label') === 'Sadar ' + l.no)); insp.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, l.matches.slice(0, 2).map(m => h('span', { class: 'chip mute', text: m.nameSo.split(' (')[0] })), statusChip(l.status)))); });
-  host.appendChild(list);
-  const tabs = [['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Gaarriye'], ['tus', 'Tusayaasha buugga'], ['allit', 'Xarafraac & ku-celcelin'], ['rep', 'Warbixin'], ['aiTab', 'AI']];
-  if (!tabs.some(t => t[0] === ST.tab)) ST.tab = 'cmp';
-  host.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Natiijooyin faahfaahsan' }), h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); } }, text: l })))));
-  const body = h('div'); host.appendChild(body); renderTab(body, host);
+  const MT = [['guud', 'Guud'], ['sadar', 'Sadarrada'], ['jaantus', 'Jaantus'], ['xaraf', 'Xarafraac'], ['warb', 'Warbixin']];
+  if (!MT.some(t => t[0] === ST.mt)) ST.mt = 'guud';
+  host.appendChild(h('div', { class: 'mseg', role: 'tablist' }, MT.map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.mt === id ? 'true' : 'false', on: { click: () => { ST.mt = id; renderResult(host); window.scrollTo(0, 0); } }, text: l }))));
+  const body = h('div', { class: 'grid' }); host.appendChild(body);
+  const rt = t => { const o = ST.tab; ST.tab = t; const b = h('div'); try { renderTab(b, host); } finally { ST.tab = o; } return b; };
+  const okLine = l => l.matches.length > 0, farLine = l => l.matches.some(m => m.farcame !== null);
+  const gotoLine = no => { ST.sel = no; ST.mt = 'sadar'; renderResult(host); };
+  if (ST.mt === 'guud') {
+    body.appendChild(h('span', { class: 'chip mute', text: ne.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' }));
+    const st = (n, l) => h('div', null, h('b', { text: n }), h('span', { text: l }));
+    const bad = ne.filter(l => !okLine(l)).length, far = ne.filter(farLine).length;
+    body.appendChild(h('div', { class: 'mstats' }, st(ne.length, 'Sadar'), st(avg, 'Shaqal'), st(bad, 'Khalad'), st(far, 'Farcame')));
+    body.appendChild(h('div', { class: 'card' }, h('h3', { text: 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => gotoLine(l.no)), h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--c-xag)' }), 'waafaqsan'), h('span', null, h('i', { style: 'background:var(--info)' }), 'farcame'), h('span', null, h('i', { style: 'background:var(--bad)' }), 'khalad')), h('p', { class: 'note', text: 'Taabo bar si aad u aaddo sadarka.' })));
+    const need = ne.filter(l => !okLine(l)).slice(0, 8);
+    body.appendChild(h('div', { class: 'card' }, h('h3', { text: 'U baahan hubin (' + ne.filter(l => !okLine(l)).length + ')' }), need.length ? need.map(l => h('button', { class: 'lcard', 'aria-label': 'Sadar ' + l.no, on: { click: () => gotoLine(l.no) } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, statusChip(l.status)))) : h('p', { class: 'chip ok', text: 'Dhammaan sadarradu godka way gelayaan.' })));
+  } else if (ST.mt === 'sadar') {
+    const F = [['all', 'Dhammaan ' + ne.length], ['ok', 'Sax ' + ne.filter(okLine).length], ['bad', 'Khalad ' + ne.filter(l => !okLine(l)).length], ['far', 'Farcame ' + ne.filter(farLine).length]];
+    if (!F.some(f => f[0] === ST.mf)) ST.mf = 'all';
+    body.appendChild(h('div', { class: 'mfl' }, F.map(([id, l]) => h('button', { 'aria-pressed': ST.mf === id ? 'true' : 'false', on: { click: () => { ST.mf = id; renderResult(host); } }, text: l }))));
+    const pass = l => ST.mf === 'ok' ? okLine(l) : ST.mf === 'bad' ? !okLine(l) : ST.mf === 'far' ? farLine(l) : true;
+    const list = h('div', { class: 'card' });
+    R.lines.slice(0, ST.shown).forEach(l => {
+      if (l.empty || !pass(l)) return;
+      list.appendChild(h('button', { class: 'lcard' + (ST.sel === l.no ? ' sel' : ''), 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = ST.sel === l.no ? null : l.no; renderResult(host); setTimeout(() => { const el = document.querySelector('.lcard.sel'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150 }); }, 0); } } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, l.matches.slice(0, 2).map(m => h('span', { class: 'chip mute', text: m.nameSo.split(' (')[0] })), statusChip(l.status))));
+      if (ST.sel === l.no) { const insp = h('div', { class: 'card', id: 'insp' }); renderInspector(insp); list.appendChild(insp); }
+    });
+    if (R.lines.length > ST.shown) list.appendChild(h('button', { class: 'btn sm', on: { click: () => { ST.shown += 300; renderResult(host); } } }, 'Tus sadarro kale (' + (R.lines.length - ST.shown) + ')'));
+    body.appendChild(list);
+  } else if (ST.mt === 'jaantus') {
+    body.appendChild(rt('gch')); body.appendChild(rt('cmp'));
+  } else if (ST.mt === 'xaraf') {
+    body.appendChild(rt('allit')); body.appendChild(rt('tus'));
+  } else {
+    body.appendChild(rt('rep')); body.appendChild(rt('aiTab'));
+  }
 }
 
 function tabLines(body, host) {
@@ -2667,10 +2720,11 @@ async function pageNote() {
     box.style.flex = '0 0 auto'; box.style.minHeight = '0'; cardEl.style.minHeight = '0'; cardEl.style.flex = '0 0 auto';
     const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight;
     const rowH = chartRow.offsetHeight, headH = head.offsetHeight;
-    const avail = Math.floor(vh - 58 - rowH - headH - 30);
+    const swH = (root.querySelector('#nsw') || { offsetHeight: 0 }).offsetHeight + 8;
+    const avail = Math.floor(vh - 58 - swH - rowH - headH - 30);
     box.style.height = Math.max(84, avail) + 'px';
     const card = root.querySelector('.ncard');
-    const want = 58 + rowH + 8, topNow = card.getBoundingClientRect().top;
+    const want = 58 + swH + rowH + 8, topNow = card.getBoundingClientRect().top;
     if (Math.abs(topNow - want) > 4) window.scrollBy(0, topNow - want);
     fitCaret();
   };
