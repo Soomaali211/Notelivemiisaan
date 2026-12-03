@@ -717,21 +717,26 @@ function carDhis(tokens) {
   const out = []; for (let i = 0; i <= w; i++) out.push([w + k + i, w - i]); return out;
 }
 const dhisStr = d => d.map(x => '(' + x[0] + ',' + x[1] + ')').join(' ');
+/* Xeerka Carraale — ilaha asalka ah: "Gabaygeenna Miisaan", Xiddigta Oktoobar 1978 (Juunyo–Disember). Tirinta: a = alan, d = alan shaqal-dheere ah; M = a+d.
+   status 'sugan' = qoraalka 1978 ayaa si toos ah u sheegay; 'qayb-sugan' = Xabag b.97–100 (lagama helin qoraalka 1978). Xubnaha kale ee aan ilaha ku jirin LAMA SAMEEYAY (ma jiro xeer la-sameeyay). */
+const rg = (a0, d0, n) => { const o = []; for (let i = 0; i < n; i++) o.push([a0 + i, d0 - i]); return o; };
 const CAR_DEF = [
-  ['jiifto', [X, X, q, X, X], 'sugan', '30–31; 88–98', 'Xabag: dhisaska jiiftada waa (5,4) (6,3) (7,2) (8,1) (9,0).'],
-  ['mooyaha', [X, X], 'sugan', '97', 'Xabag: dhisaska mooyaha waa (2,2) (3,1) (4,0).'],
-  ['guuguule', [X, X, q], 'sugan', '97', 'Xabag: dhisaska guuguulaha waa (3,2) (4,1) (5,0).'],
-  ['gabay', [X, X, q, X, X, q, X, X, q, X, X, q], 'sugan', '98; D 127–128', 'Xabag: dhisaska gabayga waa (12,8) … (20,0). Dirkii: hojis (7,5)…(12,0) + hooris (6,2).'],
-  ['caddalool', [q, X, X, X, q], 'sugan', '99', 'Xabag: dheellitirka caddaloolka waa (5,3) (6,2) (7,1) (8,0).'],
-  ['saar', [q, X, X, X, q, X], 'sugan', '100', 'Xabag: dheellitirka saarka waa (6,4) (7,3) (8,2) (9,1) (10,0).'],
-  ['mullaax', null, 'qayb-sugan'], ['maqal', null, 'qayb-sugan'], ['hagarlaawe', null, 'qayb-sugan'], ['sabaale', null, 'qayb-sugan'],
-  ['heello', null, 'qayb-sugan'], ['buraanbur', null, 'qayb-sugan'], ['biito', null, 'qayb-sugan'], ['waallo', null, 'qayb-sugan'], ['kabad', null, 'qayb-sugan']
+  { id: 'jiifto', nm: 'Jiifto', dhis: rg(5, 4, 5), st: 'sugan', src: 'Luulyo 1978 (16–29 Luulyo)', note: 'Jiifto: 5,4 · 6,3 · 7,2 · 8,1 · 9,0. N.B. (Luulyo): dhis 5,4 — alanka dhexe waa gaaban, afarta hareeraha ka ah waa dheer.', tusmo: { '5,4': 'llsll' } },
+  { id: 'geeraar', nm: 'Geeraar', dhis: [[6, 3], [7, 2]], farac: [[6, 2]], st: 'sugan', src: 'Setembar 1978 (2–3 Setembar)', note: 'Geeraar: asal 6,3 iyo 7,2; farcame 6,2. Jiifto iyo geeraar waxay wadaagaan dhis; waxa kala saara waa tusmada (kaalinta shaqal dheeraha).' },
+  { id: 'wiglo', nm: 'Wiglo / Hirwo / Dhaanto', dhis: rg(8, 4, 5), st: 'sugan', src: 'Agoosto 1978 (2–12 Agoosto)', note: 'Saddexdoodu waa hal dhis: 8,4 · 9,3 · 10,2 · 11,1 · 12,0.' },
+  { id: 'gabay', nm: 'Gabay', dhis: rg(13, 7, 5), parts: { hojis: rg(7, 5, 5), hooris: [[6, 2]] }, st: 'sugan', src: 'Juunyo 1978 (28 Juunyo); Nofember 1978', note: 'Gabay = hojis + hooris. Hojis: 7,5 · 8,4 · 9,3 · 10,2 · 11,1; hooris waa 6,2 joogto ah. Meeris: 13,7 · 14,6 · 15,5 · 16,4 · 17,3.' },
+  { id: 'buraanbur', nm: 'Buraanbur', dhis: rg(11, 7, 8), parts: { hojis: rg(6, 4, 5), hooris: rg(5, 3, 4) }, st: 'sugan', src: 'Nofember 1978 (9, 23 Nofember)', note: 'Buraanbur = hojis (6,4 · 7,3 · 8,2 · 9,1 · 10,0) + hooris (5,3 · 6,2 · 7,1 · 8,0) = 8 meeris: 11,7 ilaa 18,0.' },
+  { id: 'heello', nm: 'Heello / Baloolley', dhis: rg(8, 4, 4), st: 'sugan', src: 'Disember 1978 (21 Disember)', note: 'Heello iyo Baloolley isku dhis ayey yihiin: 8,4 · 9,3 · 10,2 · 11,1. Dhis keligiis kuma kala saari karo.' },
+  { id: 'hees', nm: 'Hees Carruureed', dhis: rg(7, 5, 5), st: 'sugan', src: 'Disember 1978 (21 Disember)', note: 'Hees Carruureed: 7,5 · 8,4 · 9,3 · 10,2 · 11,1.' },
+  { id: 'saar', nm: 'Saar', dhis: rg(7, 3, 4), st: 'sugan', src: 'Disember 1978 (21 Disember)', note: 'Saar: 7,3 · 8,2 · 9,1 · 10,0. Haddii "ey" (dheere) lagu daro waxay noqotaa dhiska Heello.' },
+  { id: 'mooyaha', nm: 'Mooyaha', dhis: [[2, 2], [3, 1], [4, 0]], st: 'qayb-sugan', src: 'Xabag Barsheed b.97', note: 'Xabag: mooyaha (2,2) (3,1) (4,0). Lagama helin qoraalka Carraale 1978.' },
+  { id: 'guuguule', nm: 'Guuguule', dhis: [[3, 2], [4, 1], [5, 0]], st: 'qayb-sugan', src: 'Xabag Barsheed b.97', note: 'Xabag: guuguule (3,2) (4,1) (5,0). Lagama helin qoraalka Carraale 1978.' },
+  { id: 'caddalool', nm: 'Caddalool', dhis: rg(5, 3, 4), st: 'qayb-sugan', src: 'Xabag Barsheed b.99', note: 'Xabag: caddalool (5,3) (6,2) (7,1) (8,0). Lagama helin qoraalka Carraale 1978.' }
 ];
 const CAR_PROFILES = CAR_DEF.map(d => {
-  const base = PROFILE_BY_ID[d[0]]; const tk = d[1] || base.variants[0]; const dh = carDhis(tk);
-  const units = tk.reduce((a, t) => a + (t === 'X' ? 2 : 1), 0);
-  const note = 'Jaan: ' + tk.map(t => t === 'X' ? 'W' : '(V)').join(' ') + '. Dhisaska Carraale (alan, dheere): ' + dhisStr(dh) + '.' + (d[4] ? ' ' + d[4] : ' Dhisaska waxaa lagu xisaabiyay xeerka W+1 (Xabag b.98); jaantan dhiskeeda Xabag halkan si cad uma akhriyin.');
-  return P('c.' + d[0], base.nameSo.split(' (')[0], units, tk, 'C', d[3] || base.pages, d[2], note, { car: true, dhis: dh });
+  const M = d.dhis[0][0] + d.dhis[0][1];
+  const note = d.note + ' Dhis: ' + dhisStr(d.dhis) + '.' + (d.farac ? ' Farcame: ' + dhisStr(d.farac) + '.' : '');
+  return P('c.' + d.id, d.nm, M, ['S'], 'C', d.src, d.st, note, { car: true, dhis: d.dhis, farac: d.farac || null, parts: d.parts || null, tusmo: d.tusmo || null, variants: [Array(d.dhis[0][0]).fill('S')] });
 });
 CAR_PROFILES.forEach(p => PROFILE_BY_ID[p.id] = p);
 
@@ -761,7 +766,29 @@ function matchTokens(tokens, seq) {
   return rec(0, 0, []);
 }
 
+function carMatch(p, seq) {
+  let a = seq.length, d2 = 0, v = 0; seq.forEach(x => { if (x === 2) d2++; else if (x === 'V') v++; });
+  let found = null;
+  for (let d = d2; d <= d2 + v && !found; d++) if (p.dhis.some(x => x[0] === a && x[1] === d)) found = { d, farac: false };
+  if (!found && p.farac) for (let d = d2; d <= d2 + v && !found; d++) if (p.farac.some(x => x[0] === a && x[1] === d)) found = { d, farac: true };
+  if (!found) return null;
+  let need = found.d - d2; const parse = seq.map((x, i) => { let val = x; if (x === 'V') { if (need > 0) { val = 2; need--; } else val = 1; } return { t: 'S', v: [val], i }; });
+  return { profile: p, parse, farcame: null, tokens: parse.map(() => 'S'), car: found };
+}
+function carDetail(p, rs, line, cm) {
+  const a = rs.length, d = rs.filter(x => x === 2).length;
+  const det = { a, d, M: a + d, farac: !!(cm && cm.farac), idx: p.dhis.findIndex(x => x[0] === a && x[1] === d), parts: null, cuts: 0, cut: null };
+  if (p.parts) {
+    const cum = [0]; let dc = 0; rs.forEach(x => { if (x === 2) dc++; cum.push(dc); });
+    const opts = [];
+    for (let c = 1; c < a; c++) { const hh = [c, cum[c]], oo = [a - c, d - cum[c]]; if (p.parts.hojis.some(x => x[0] === hh[0] && x[1] === hh[1]) && p.parts.hooris.some(x => x[0] === oo[0] && x[1] === oo[1])) opts.push(c); }
+    det.cuts = opts.length;
+    if (opts.length) { const f = line.flat || []; const wb = c => f[c] && f[c - 1] && f[c].w !== f[c - 1].w; const pick = opts.find(wb); det.cut = pick != null ? pick : opts[0]; det.parts = { h: [det.cut, cum[det.cut]], o: [a - det.cut, d - cum[det.cut]] }; }
+  }
+  return det;
+}
 function matchProfile(profile, seq, firstWordIdx) {
+  if (profile.car) return carMatch(profile, seq);
   // exact
   for (const v of profile.variants) {
     const r = matchTokens(v, seq);
@@ -844,6 +871,7 @@ function describeMatch(m, line) {
   const resolved = m.parse.reduce((a, el) => a.concat(el.v), []);
   out.dheellitir = [resolved.length, resolved.filter(x => x === 2).length];
   out.resolved = resolved;
+  if (p.car) { out.car = carDetail(p, resolved, line, m.car); out.notation = resolved.join(' '); }
   if (p.id === 'jiifto') out.closedWarn = jiiftoClosedWarnings(line, m);
   return out;
 }
@@ -1057,6 +1085,12 @@ function jiiftoClosedWarnings(line, m) {
 }
 
 function closestProfile(line, firstWordIdx) {
+  if (SRC_MODE === 'C') {
+    let b = null; const dm = line.longCount, dx = line.longCount + line.vCount;
+    CAR_PROFILES.forEach(p => p.dhis.concat(p.farac || []).forEach(x => { const da = Math.abs(x[0] - line.alan), dd = x[1] < dm ? dm - x[1] : (x[1] > dx ? x[1] - dx : 0); const sc = da + dd; if (!b || sc < b.sc) b = { p, x, sc, da }; }));
+    if (!b) return null;
+    return { id: b.p.id, nameSo: b.p.nameSo, unitsDiff: b.sc, expectedUnits: b.x[0] + b.x[1], expected: null, firstMismatch: null, alanLine: line.alan, alanExpected: b.x[0], car: b.x };
+  }
   let best = null;
   activeProfiles().forEach(p => {
     if (typeof p.units !== 'number') return;
@@ -1849,6 +1883,148 @@ function figDOM(f, m) {
     sp.god ? h('p', { class: 'gnote', text: 'God ahaan waa mid ka mid ah xeerarka kale (Carraale / Dirkii / Johnson); jaantuska waa la soo saaray, kama gaarriyeedna.' }) : null,
     sp.hagar ? h('p', { class: 'gnote', text: '×n = tirada sadarrada diiwaanka Hagarlaawe ee safkan ku jira · safka xariiqda dhibcaha leh = Tusayaasha buugga Mahadho kuma jiro. Hagarlaawe waa jaantus magac ahaan — kama dhisna maansada Hagarlaawe.' }) : null);
 }
+
+/* ===== JAANTUSYADA CARRAALE (kaliya marka habka = Carraale) — a = alan, d = shaqal-dheere, M = a+d ===== */
+const CC = { s: '#dbe9f4', sb: '#1f6fa8', l: '#e0662b', g: '#1b7f3b', p: '#7a3fb0', y: '#c47f00' };
+const CPAL = ['#1f6fa8', '#e0662b', '#1b7f3b', '#7a3fb0', '#c47f00', '#b3261e', '#0e8a8a', '#6b6b6b', '#d4a017', '#2c3e50', '#8e5b3a', '#4a90d9', '#c0508a', '#3b8f5a'];
+const isCar = () => SPE.getSourceMode() === 'C';
+function carAD(l, dom) {
+  const m = l.matches.find(x => x.id === dom) || l.matches[0] || null;
+  if (m && m.car) return { a: m.car.a, d: m.car.d, m, ok: true, res: m.resolved };
+  return { a: l.alan, d: l.longCount, m: null, ok: false, res: l.seq.map(v => v === 'V' ? 1 : v) };
+}
+function carRulerSvg(res, cut) {
+  const u = 13, gap = 12; let x = 5;
+  const W = 10 + res.reduce((a, v) => a + v * u, 0) + (cut ? gap : 0);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 30', width: W, height: 30, role: 'img', 'aria-label': 'Sanduuqyada alan: dheer = 2 unug, gaaban = 1 unug' });
+  res.forEach((v, i) => { if (cut && i === cut) { svg.appendChild(sv('line', { x1: x + 4, x2: x + 4, y1: 1, y2: 29, stroke: CC.g, 'stroke-width': 2 })); x += gap; } const w = v * u; svg.appendChild(sv('rect', { x, y: 4, width: w - 2, height: 22, rx: 3, fill: v === 2 ? CC.l : CC.s, stroke: v === 2 ? CC.l : CC.sb })); x += w; });
+  return svg;
+}
+function carStairSvg(p, a, d) {
+  const u = 12, rows = p.dhis.map(x => [x, false]).concat((p.farac || []).map(x => [x, true]));
+  const M = Math.max.apply(null, rows.map(r => r[0][0] + r[0][1]));
+  const W = 52 + M * u + 70, H = 8 + rows.length * 17;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Jaranjarada dhisaska ' + p.nameSo });
+  rows.forEach((r, i) => {
+    const [ra, rd] = r[0], y = 4 + i * 17, cur = ra === a && rd === d;
+    svg.appendChild(sv('text', { x: 2, y: y + 11, 'font-size': 10, 'font-weight': cur ? 'bold' : 'normal', fill: 'currentColor' }, ra + ',' + rd + (r[1] ? ' f' : '')));
+    svg.appendChild(sv('rect', { x: 40, y, width: (ra - rd) * u, height: 13, fill: CC.s, stroke: CC.sb, rx: 2 }));
+    svg.appendChild(sv('rect', { x: 40 + (ra - rd) * u, y, width: rd * 2 * u, height: 13, fill: CC.l, rx: 2 }));
+    if (cur) svg.appendChild(sv('rect', { x: 38, y: y - 2, width: (ra + rd) * u + 4, height: 17, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, rx: 4 }));
+    svg.appendChild(sv('text', { x: 46 + (ra + rd) * u, y: y + 11, 'font-size': 9, fill: 'currentColor', opacity: .7 }, 'M=' + (ra + rd)));
+  });
+  return svg;
+}
+function carChart(m) {
+  const p = SPE.PROFILE_BY_ID[m.id], c = m.car; if (!c) return h('div');
+  const same = SPE.CAR_PROFILES.filter(q => q.id !== p.id && (q.dhis.some(x => x[0] === c.a && x[1] === c.d) || (q.farac || []).some(x => x[0] === c.a && x[1] === c.d)));
+  const chips = [h('span', { class: 'chip info', text: m.nameSo }), h('span', { class: 'chip mute', text: '(a,d) = (' + c.a + ',' + c.d + ')' }), h('span', { class: 'chip mute', text: 'M = ' + c.M }),
+    c.farac ? h('span', { class: 'chip warn', text: 'farcame' }) : null, p.status === 'sugan' ? h('span', { class: 'chip ok', text: 'Carraale 1978' }) : h('span', { class: 'chip warn', text: 'Xabag (qayb)' })];
+  const info = [h('div', { class: 'row' }, chips)];
+  if (c.parts) info.push(h('div', { class: 'row' }, h('span', { class: 'chip mute', text: 'hojis ' + c.parts.h[0] + ',' + c.parts.h[1] + '  |  hooris ' + c.parts.o[0] + ',' + c.parts.o[1] + (c.cuts > 1 ? ' (' + c.cuts + ' goobood oo suurtagal ah)' : '') })));
+  if (same.length) info.push(h('div', { class: 'row' }, h('span', { class: 'chip mute', text: 'Isku dhis: ' + same.map(q => q.nameSo).join(' · ') })));
+  const wrap = h('div', { class: 'gch' });
+  wrap.appendChild(h('div', { class: 'gfig' }, h('div', null, info)));
+  wrap.appendChild(h('div', { class: 'gfig' }, carRulerSvg(m.resolved, c.parts ? c.parts.h[0] : 0)));
+  wrap.appendChild(h('div', { class: 'gfig' }, carStairSvg(p, c.a, c.d)));
+  return wrap;
+}
+function carMiniChart(m) {
+  const p = SPE.PROFILE_BY_ID[m.id], c = m.car, u = 17, res = m.resolved, cut = c.parts ? c.parts.h[0] : 0;
+  const rw = res.reduce((a, v) => a + v * u, 0) + (cut ? 14 : 0) + 10, strip = p.dhis.concat(p.farac || []);
+  const W = Math.max(rw, 250), H = 92;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Carraale: ' + m.nameSo + ' (' + c.a + ',' + c.d + ')' });
+  svg.appendChild(sv('text', { x: 4, y: 13, 'font-size': 13, 'font-weight': 'bold', fill: 'currentColor' }, m.nameSo + '  (' + c.a + ',' + c.d + ')  M=' + c.M + (c.farac ? '  farcame' : '')));
+  let x = 5; res.forEach((v, i) => { if (cut && i === cut) { svg.appendChild(sv('line', { x1: x + 5, x2: x + 5, y1: 20, y2: 52, stroke: CC.g, 'stroke-width': 2 })); x += 14; } const w = v * u; svg.appendChild(sv('rect', { x, y: 22, width: w - 2, height: 26, rx: 4, fill: v === 2 ? CC.l : CC.s, stroke: v === 2 ? CC.l : CC.sb })); x += w; });
+  const cw = Math.min(46, Math.floor((W - 8) / strip.length)); strip.forEach((q, i) => { const cur = q[0] === c.a && q[1] === c.d, cx = 4 + i * cw; svg.appendChild(sv('rect', { x: cx, y: 60, width: cw - 3, height: 22, rx: 4, fill: cur ? CC.sb : 'none', stroke: CC.sb, 'stroke-width': cur ? 2 : 1 })); svg.appendChild(sv('text', { x: cx + (cw - 3) / 2, y: 75, 'text-anchor': 'middle', 'font-size': 10, fill: cur ? '#fff' : 'currentColor' }, q[0] + ',' + q[1])); });
+  return svg;
+}
+function carDistinguish(l) {
+  const out = [], M = l.matches || [];
+  if (!M.length) { const c = l.closest; out.push('Dhis (' + l.alan + ',' + l.longCount + (l.ambiguous ? '+' : '') + ') ma jiro xubin Carraale ah. ' + (c && c.car ? 'Ugu dhow: ' + c.nameSo + ' (' + c.car[0] + ',' + c.car[1] + '). ' : '') + 'Waa xubin kale, ama sadarku waa jaban yahay (qaladka alan/shaqal).'); return out; }
+  const m0 = M[0].car;
+  if (M.length === 1) out.push('Hal xubin ayaa leh dhiska (' + m0.a + ',' + m0.d + '): ' + M[0].nameSo + '. M = ' + m0.M + ' unug.');
+  else out.push('Dhiska (' + m0.a + ',' + m0.d + ') waxaa wadaaga ' + M.length + ' xubnood: ' + M.map(m => m.nameSo).join(' · ') + '. Dhis keligiis kuma kala saari karo — Carraale: xubnaha waa lagu kala qoqobaa dhis AMA tusmo.');
+  if (M.some(m => m.id === 'c.heello') && M.length > 1) out.push('Heello iyo Baloolley isku dhis ayey yihiin (Disember 1978); kala-saarid waxaa u baahan luuq/xilli.');
+  out.push('Tusmo (kaalinta shaqal dheeraha) buuxda ma jirto 6-ta fayl ee 1978; kaliya jiifto 5,4 = dheer-dheer-gaaban-dheer-dheer (N.B. Luulyo).');
+  return out;
+}
+function carUnitsChart(result, onSelect) {
+  const L = result.lines.filter(l => !l.empty); if (!L.length) return h('div');
+  const dom = result.summary.dominant, D = L.map(l => Object.assign({ l }, carAD(l, dom)));
+  const maxM = Math.max.apply(null, D.map(x => x.a + x.d).concat([10]));
+  const bw = Math.max(6, Math.min(22, Math.floor(640 / L.length))), W = L.length * (bw + 2) + 40, H = 150, base = H - 22, sc = (base - 12) / maxM;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Dhererka sadarrada (M = alan + dheere): gaaban buluug, dheer casaan' });
+  [0, Math.round(maxM / 2), maxM].forEach(t => { const y = base - t * sc; svg.appendChild(sv('line', { x1: 30, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); svg.appendChild(sv('text', { x: 26, y: y + 3, 'text-anchor': 'end', 'font-size': 9, fill: 'var(--mute)' }, String(t))); });
+  D.forEach((o, i) => {
+    const x = 34 + i * (bw + 2), M = o.a + o.d, sh = (o.a - o.d) * sc, lo = o.d * 2 * sc;
+    const g = sv('g', { style: 'cursor:pointer', tabindex: 0, opacity: o.ok ? 1 : .45 });
+    g.appendChild(sv('title', null, 'Sadar ' + o.l.no + ': (' + o.a + ',' + o.d + ') · M=' + M + (o.m ? ' · ' + o.m.nameSo : ' · dhis ma jiro')));
+    g.appendChild(sv('rect', { x, y: base - sh, width: bw, height: sh, fill: CC.s, stroke: CC.sb, rx: 2 }));
+    g.appendChild(sv('rect', { x, y: base - sh - lo, width: bw, height: lo, fill: CC.l, rx: 2 }));
+    g.addEventListener('click', () => onSelect && onSelect(o.l)); g.addEventListener('keydown', e => { if (e.key === 'Enter') onSelect && onSelect(o.l); });
+    svg.appendChild(g);
+    if (L.length <= 40) svg.appendChild(sv('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--mute)' }, String(o.l.no)));
+  });
+  const dp = dom ? SPE.PROFILE_BY_ID[dom] : null;
+  if (dp && dp.units) { const y = base - dp.units * sc; svg.appendChild(sv('line', { x1: 30, x2: W, y1: y, y2: y, stroke: 'var(--accent2)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5 })); svg.appendChild(sv('text', { x: W - 4, y: y - 3, 'text-anchor': 'end', 'font-size': 9, fill: 'var(--accent2)' }, 'M ' + dp.units)); }
+  return h('div', { class: 'meter' }, svg);
+}
+function tabCarChart(body, R) {
+  const S = R.summary, dom = S.dominant; const L = R.lines.filter(l => !l.empty);
+  const D = L.map(l => Object.assign({ l }, carAD(l, dom)));
+  const cnt = {}; D.forEach(o => { const k = o.a + ',' + o.d; cnt[k] = (cnt[k] || 0) + 1; });
+  const keys = Object.keys(cnt).sort((x, y) => { const [a1, d1] = x.split(',').map(Number), [a2, d2] = y.split(',').map(Number); return (a1 + d1) - (a2 + d2) || a1 - a2; });
+  const col = {}; keys.forEach((k, i) => { col[k] = CPAL[i % CPAL.length]; });
+  const leg = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:' + CC.s + ';border:1px solid ' + CC.sb }), 'alan gaaban (1)'), h('span', null, h('i', { style: 'background:' + CC.l }), 'alan dheer (2)'));
+  const card = (t, sub) => { const c = h('div', { class: 'card' }, h('h2', { text: t })); if (sub) c.appendChild(h('p', { class: 'chip mute', text: sub })); body.appendChild(c); return c; };
+  // 1. Dhererka sadarka
+  let c1 = card('1 · Dhererka sadarka (M = alan + dheere)', 'Bar kasta = sadar; buluug = alan gaaban, casaan = alan dheer (2 unug). Xariiqda dashed = M-ka godka.');
+  c1.appendChild(carUnitsChart(R, null)); c1.appendChild(leg());
+  // 2. Sanduuqyada alan
+  let c2 = card('2 · Sanduuqyada alan (tusmo)', 'Alan kasta sanduuq: balaadhkiisu 1 ama 2 unug. Xariiq cagaar = hakadka hojis | hooris.');
+  D.slice(0, 40).forEach(o => c2.appendChild(h('div', { class: 'gline' }, h('div', { class: 'poemline', text: o.l.no + '. ' + o.l.text.trim() }), h('div', { class: 'gfig' }, carRulerSvg(o.res, o.m && o.m.car && o.m.car.parts ? o.m.car.parts.h[0] : 0)), h('span', { class: 'chip ' + (o.ok ? 'ok' : 'bad'), text: '(' + o.a + ',' + o.d + ') · M=' + (o.a + o.d) + (o.m ? ' · ' + o.m.nameSo : ' · dhis ma jiro') }))));
+  if (D.length > 40) c2.appendChild(h('p', { class: 'chip mute', text: 'Waxaa la muujiyay 40 sadar ee ugu horreeya.' }));
+  c2.appendChild(leg());
+  // 5. Tusaha xubnaha x dhis
+  let c5 = card('3 · Tusaha Xubnaha × Dhis', 'Safaf = dhis (a,d); tiir = xubin. Cell midab leh = xubintaas dhiskaas way isticmaashaa; tiradu = sadarrada maansadan ee dhiskaas leh.');
+  const dh = []; SPE.CAR_PROFILES.forEach(q => q.dhis.concat(q.farac || []).forEach(x => { if (!dh.some(y => y[0] === x[0] && y[1] === x[1])) dh.push(x); })); dh.sort((x, y) => (x[0] + x[1]) - (y[0] + y[1]) || x[0] - y[0]);
+  const tb = h('table', { class: 'carx' }, h('tr', null, [h('th', { text: '(a,d)' })].concat(SPE.CAR_PROFILES.map((q, i) => h('th', { title: q.nameSo, style: 'font-size:.62rem;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap', text: q.nameSo.split(' / ')[0] })))));
+  dh.forEach(x => { const k = x[0] + ',' + x[1], n = cnt[k] || 0; tb.appendChild(h('tr', null, [h('td', { style: 'font-weight:' + (n ? 700 : 400), text: k + (n ? ' ×' + n : '') })].concat(SPE.CAR_PROFILES.map((q, i) => { const has = q.dhis.some(y => y[0] === x[0] && y[1] === x[1]), fa = (q.farac || []).some(y => y[0] === x[0] && y[1] === x[1]); return h('td', { style: 'text-align:center;min-width:20px;background:' + (has ? (n ? CPAL[i % CPAL.length] : CPAL[i % CPAL.length] + '55') : fa ? '#ccc' : 'transparent') + ';color:#fff', text: has && n ? String(n) : fa ? 'f' : '' }); })))); });
+  c5.appendChild(h('div', { class: 'scroll' }, tb));
+  // 3. Lattice
+  let c3 = card('4 · Shabakadda (a,d) — Lattice', 'Dhibic kasta = dhis; weynaanta = tirada sadarrada. Khadadka dashed = M isku mid ah.');
+  const aMax = Math.max.apply(null, D.map(o => o.a).concat([12])) + 1, aMin = Math.max(0, Math.min.apply(null, D.map(o => o.a).concat([5])) - 1), dMax = Math.max.apply(null, D.map(o => o.d).concat([5])) + 1;
+  const sx = 26, sy = 24, W3 = 50 + (aMax - aMin) * sx, H3 = 30 + (dMax + 1) * sy;
+  const s3 = sv('svg', { viewBox: '0 0 ' + W3 + ' ' + H3, width: W3, height: H3, role: 'img', 'aria-label': 'Shabakadda alan-dheere' });
+  for (let d = 0; d <= dMax; d++) { s3.appendChild(sv('text', { x: 20, y: H3 - 18 - d * sy + 3, 'text-anchor': 'end', 'font-size': 9, fill: 'currentColor' }, String(d))); s3.appendChild(sv('line', { x1: 26, x2: W3, y1: H3 - 18 - d * sy, y2: H3 - 18 - d * sy, stroke: 'var(--line)' })); }
+  for (let a = aMin; a <= aMax; a++) s3.appendChild(sv('text', { x: 30 + (a - aMin) * sx, y: H3 - 4, 'text-anchor': 'middle', 'font-size': 9, fill: 'currentColor' }, String(a)));
+  const Ms = Array.from(new Set(keys.map(k => { const [a, d] = k.split(',').map(Number); return a + d; })));
+  Ms.forEach(M => { const x1 = 30 + (M - aMin) * sx, y1 = H3 - 18, x2 = 30 + (M - dMax - aMin) * sx, y2 = H3 - 18 - dMax * sy; s3.appendChild(sv('line', { x1, y1, x2, y2, stroke: '#999', 'stroke-dasharray': '4 3' })); s3.appendChild(sv('text', { x: x1 + 2, y: y1 - 4, 'font-size': 8, fill: '#777' }, 'M' + M)); });
+  keys.forEach(k => { const [a, d] = k.split(',').map(Number); const cc = sv('circle', { cx: 30 + (a - aMin) * sx, cy: H3 - 18 - d * sy, r: Math.min(11, 4 + cnt[k]), fill: col[k], 'fill-opacity': .8 }); cc.appendChild(sv('title', null, '(' + a + ',' + d + ') · ' + cnt[k] + ' sadar')); s3.appendChild(cc); });
+  c3.appendChild(h('div', { class: 'scroll' }, s3));
+  // 6. Histogram
+  let c6 = card('5 · Taxanaha dhis (Histogram)');
+  const mx = Math.max.apply(null, keys.map(k => cnt[k])), hw = Math.max(34, Math.min(54, Math.floor(560 / keys.length))), W6 = 20 + keys.length * hw, H6 = 130;
+  const s6 = sv('svg', { viewBox: '0 0 ' + W6 + ' ' + H6, width: W6, height: H6, role: 'img', 'aria-label': 'Histogram-ka dhisaska' });
+  keys.forEach((k, i) => { const hh = (cnt[k] / mx) * 80; s6.appendChild(sv('rect', { x: 14 + i * hw, y: 100 - hh, width: hw - 8, height: hh, fill: col[k], rx: 2 })); s6.appendChild(sv('text', { x: 14 + i * hw + (hw - 8) / 2, y: 96 - hh, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 'bold', fill: 'currentColor' }, String(cnt[k]))); s6.appendChild(sv('text', { x: 14 + i * hw + (hw - 8) / 2, y: 114, 'text-anchor': 'middle', 'font-size': 9, fill: 'currentColor' }, k)); });
+  c6.appendChild(h('div', { class: 'scroll' }, s6));
+  // 10. Fit gauge
+  let c10 = card('6 · Cabbirka ku-habboonaanta (Fit gauge)', 'Boqolkiiba sadarrada ku dhacay dhiska xubin walba (xubno isku dhis ah way wada buuxsamaan).');
+  SPE.CAR_PROFILES.forEach((q, i) => { const n = L.filter(l => l.matches.some(m => m.id === q.id)).length, f = L.length ? n / L.length : 0; c10.appendChild(h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px;align-items:center;margin:3px 0' }, h('span', { style: 'min-width:150px;font-size:.82rem', text: q.nameSo }), h('div', { style: 'flex:1;min-width:80px;height:10px;background:var(--line);border-radius:6px;overflow:hidden', role: 'img', 'aria-label': Math.round(f * 100) + ' boqolkiiba' }, h('i', { style: 'display:block;height:100%;width:' + Math.round(f * 100) + '%;background:' + CPAL[i % CPAL.length] })), h('b', { style: 'min-width:44px;text-align:right', text: Math.round(f * 100) + '%' }))); });
+  // 13. Barcode
+  let c13 = card('7 · Barcode-ka maansada', 'Sadar kasta = xariiq midab leh (dhiskiisa).');
+  const bw13 = Math.max(4, Math.min(16, Math.floor(600 / Math.max(1, D.length)))), W13 = 10 + D.length * (bw13 + 1) + 4, s13 = sv('svg', { viewBox: '0 0 ' + W13 + ' 40', width: W13, height: 40, role: 'img', 'aria-label': 'Barcode-ka dhisaska' });
+  D.forEach((o, i) => { const r = sv('rect', { x: 6 + i * (bw13 + 1), y: 4, width: bw13, height: 30, fill: col[o.a + ',' + o.d], opacity: o.ok ? 1 : .35 }); r.appendChild(sv('title', null, 'Sadar ' + o.l.no + ': (' + o.a + ',' + o.d + ')')); s13.appendChild(r); });
+  c13.appendChild(h('div', { class: 'scroll' }, s13));
+  c13.appendChild(h('div', { class: 'legend' }, keys.map(k => h('span', null, h('i', { style: 'background:' + col[k] }), k))));
+  // 4. Hojis | hooris
+  const P2 = D.filter(o => o.m && o.m.car && o.m.car.parts);
+  if (P2.length) {
+    let c4 = card('8 · Hojis | Hooris (laba-bar)', 'Meerisyada gabay/buraanbur ee hakad leh: hojis buluug, hooris cagaar.');
+    P2.slice(0, 30).forEach(o => { const pr = o.m.car.parts, u = 12; const sv4 = sv('svg', { viewBox: '0 0 ' + ((pr.h[0] + pr.o[0]) * u + 20) + ' 26', width: (pr.h[0] + pr.o[0]) * u + 20, height: 26 }); sv4.appendChild(sv('rect', { x: 2, y: 2, width: pr.h[0] * u, height: 20, fill: CC.sb, rx: 3 })); sv4.appendChild(sv('text', { x: 2 + pr.h[0] * u / 2, y: 16, 'text-anchor': 'middle', 'font-size': 10, fill: '#fff' }, pr.h[0] + ',' + pr.h[1])); sv4.appendChild(sv('rect', { x: 6 + pr.h[0] * u, y: 2, width: pr.o[0] * u, height: 20, fill: CC.g, rx: 3 })); sv4.appendChild(sv('text', { x: 6 + pr.h[0] * u + pr.o[0] * u / 2, y: 16, 'text-anchor': 'middle', 'font-size': 10, fill: '#fff' }, pr.o[0] + ',' + pr.o[1])); c4.appendChild(h('div', { class: 'gline' }, h('div', { class: 'poemline', text: o.l.no + '. ' + o.l.text.trim() }), h('div', { class: 'gfig' }, sv4), h('span', { class: 'chip mute', text: o.m.nameSo + ' · (' + o.a + ',' + o.d + ')' }))); });
+  }
+}
 function gaarriyeChart(m) {
   const c = SPE.chartFor(m);
   const head = h('div', { class: 'row' }, h('span', { class: 'chip info', text: m.nameSo }), h('span', { class: 'chip mute', text: m.units + ' shaqal' }),
@@ -1878,6 +2054,7 @@ function cells(seq, expected, label) {
   return row;
 }
 function unitsChart(result, onSelect) {
+  if (isCar()) return carUnitsChart(result, onSelect);
   const L = result.lines.filter(l => !l.empty); if (!L.length) return h('div');
   const maxU = Math.max(...L.map(l => l.unitsMax), 10);
   const bw = Math.max(6, Math.min(22, Math.floor(640 / L.length))), W = L.length * (bw + 2) + 40, H = 150, base = H - 22;
@@ -2007,14 +2184,14 @@ function reportCSV(result) {
   return rows.join('\n');
 }
 
-window.SPE_UI = { gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
+window.SPE_UI = { carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
 })();
 
 /* ===== APP PART 2: state, pages, tests, boot ===== */
 (function () {
 'use strict';
 const { DB, Data, LS, uid, now, RemoteAdapter } = SPE_DATA; const E = SPE; const K = SPE_KB;
-const { gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
+const { carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
 
 const ST = { page: 'dash', title: '', text: '', poemId: null, projectId: null, result: null, sel: null, tab: 'lines', shown: 150, ai: { mode: LS.get('aiMode', 'local'), key: '', provider: LS.get('aiProvider', 'anthropic'), model: LS.get('aiModel', ''), endpoint: LS.get('aiEndpoint', ''), persist: LS.get('aiPersist', false) }, cfg: Object.assign({ theme: 'auto', fs: 16, farcame: true }, LS.get('cfg', {})) };
 if (ST.ai.persist) ST.ai.key = LS.get('aiKey', '');
@@ -2178,7 +2355,7 @@ function renderResult(host) {
     h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--c-xag)' }), 'waafaqsan'), h('span', null, h('i', { style: 'background:var(--info)' }), 'farcame'), h('span', null, h('i', { style: 'background:var(--c-q)' }), 'god kale'), h('span', null, h('i', { style: 'background:var(--bad)' }), 'aan waafaqsanayn'), h('span', null, 'xariiq dhibic leh = dherer sugan'), h('span', null, 'xariiq go\'an = 1/2 aan go\'aamin')),
     h('p', { class: 'chip mute', text: R.lines.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' + (S.ambiguousLines ? ' · ' + S.ambiguousLines + ' sadar oo dhafane aan go\'aamin ah leh' : '') }));
   host.appendChild(sum);
-  const tabs = [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Gaarriye'], ['tus', 'Tusayaasha buugga'], ['allit', 'Xarafraac & ku-celcelin']];
+  const tabs = isCar() ? [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Carraale'], ['allit', 'Xarafraac & ku-celcelin']] : [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Gaarriye'], ['tus', 'Tusayaasha buugga'], ['allit', 'Xarafraac & ku-celcelin']];
   host.appendChild(h('div', { class: 'tabs', role: 'tablist', style: 'margin-top:16px' }, tabs.map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); } }, text: l }))));
   const body = h('div'); host.appendChild(body);
   renderTab(body, host);
@@ -2223,7 +2400,7 @@ function mobileResult(host) {
   } else if (ST.mt === 'jaantus') {
     body.appendChild(rt('gch')); body.appendChild(rt('cmp'));
   } else if (ST.mt === 'xaraf') {
-    body.appendChild(rt('allit')); body.appendChild(rt('tus'));
+    body.appendChild(rt('allit')); if (!isCar()) body.appendChild(rt('tus'));
   } else {
     body.appendChild(rt('rep')); body.appendChild(rt('aiTab'));
   }
@@ -2255,11 +2432,11 @@ function renderInspector(box) {
   box.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Sadar ' + l.no }), h('span', { class: 'row' }, h('button', { class: 'btn sm', 'aria-label': 'Sadarka hore', disabled: at <= 0, on: { click: () => go(-1) } }, '‹'), h('button', { class: 'btn sm', 'aria-label': 'Sadarka xiga', disabled: at >= idxs.length - 1, on: { click: () => go(1) } }, '›'))));
   box.appendChild(h('p', { class: 'poemline', text: l.text.trim() }));
   if (l.empty) { box.appendChild(h('p', { text: 'Shaqal lama helin.' })); return; }
-  if (l.matches.length) { box.appendChild(h('h3', { text: 'Jaantuska Gaarriye (sadarkan)' })); l.matches.forEach(x => box.appendChild(gaarriyeChart(x))); }
+  if (l.matches.length) { box.appendChild(h('h3', { text: isCar() ? 'Jaantuska Carraale (sadarkan)' : 'Jaantuska Gaarriye (sadarkan)' })); l.matches.forEach(x => box.appendChild(x.car ? carChart(x) : gaarriyeChart(x))); }
   else box.appendChild(h('p', { class: 'chip bad', text: 'Jaan ma dhigmin — isku-xigga: ' + E.seqToStr(l.seq) }));
   const m = l.matches.find(x => x.id === dom) || l.matches[0] || null;
   box.appendChild(meterSVG(l, m)); box.appendChild(legend());
-  box.appendChild(h('h3', { text: 'Sida loo kala saaro jaannada' })); box.appendChild(h('ul', null, E.distinguish(l, dom).map(t => h('li', { text: t }))));
+  box.appendChild(h('h3', { text: 'Sida loo kala saaro jaannada' })); box.appendChild(h('ul', null, (isCar() ? carDistinguish(l) : E.distinguish(l, dom)).map(t => h('li', { text: t }))));
   box.appendChild(h('h3', { text: 'Tirooyinka' }));
   box.appendChild(h('dl', { class: 'kv' },
     h('dt', { text: 'Alan' }), h('dd', { text: String(l.alan) }),
@@ -2297,6 +2474,7 @@ function firstDiff(a, b) { let i = 0; while (i < a.length && i < b.length && (a[
 
 
 function tabGChart(body) {
+  if (isCar()) return tabCarChart(body, ST.result);
   const R = ST.result, S = R.summary; const L = R.lines.filter(l => !l.empty);
 
   const card = h('div', { class: 'card' }, h('h2', { text: 'Sadar-sadar (' + L.length + ')' }));
@@ -2622,7 +2800,13 @@ function defineTests() {
   t('Jaantuska Hagarlaawe', 'Gabay T-bidix → H2 ama jaantus buugga', () => { const m = E.analyzeLine('Mindhaa Daado iigama fadhiyin, dib-u-heshiisiine;').matches.find(x => x.id === 'gabay'); A(!!m, 'gabay ma dhigmin'); const c = E.chartFor(m); A(c.figs.some(f => !!f.hit), 'jaantus ma gasho'); });
   t('Korpus Hagarlaawe', '45 sadar oo diiwaanka ka mid ah waxay la gashaan godka maansadooda', () => { const C = [["Shacbi qawdhamoo kacay", "jiifto"], ["Heesaha qumbuladda ah", "jiifto"], ["Hayaanka iyo geeddiga", "jiifto"], ["Hurdankii Biyaan Fuu", "jiifto"], ["“Dhool bari ka hirey baa", "jiifto"], ["Inu laba u kala baxo", "jiifto"], ["Maxaa yeelay waa amar", "jiifto"], ["Anna waa awaaraha,", "jiifto"], ["Inta daafka fidisiyo", "jiifto"], ["Summad iyo dir-sooc iyo", "jiifto"], ["Xiddiddada dawaafka ah", "jiifto"], ["Deelleydu waa shaxe,", "jiifto"], ["Garanuugta kala dide.", "jiifto"], ["Garashadu u sabab tahay", "jiifto"], ["Anaa cudha haysta.", "caddalool"], ["Inaan ku casuumo.", "caddalool"], ["La quraan Dijaal;", "maqal"], ["Ma cirkayga ajooday?", "geeraarG"], ["Waa la ii arfacaa!", "geeraarG"], ["Dubaax loo kor dhigay ciid", "jiifto"], ["Anna waxaan ku dabo karay", "jiifto"], ["Geyaankay ka sasaysay", "geeraarG"], ["Sardhadii ku riyooday.", "geeraarG"], ["Haddaan waayo sii jiro,", "jiifto"], ["Wuxuu ‘wadhadhac’ leeyoo", "jiifto"], ["Ayuu yidhi, ‘maddaacale", "jiifto"], ["Oo lays miliilicay;", "jiifto"], ["Dhamme Maxamed Xaashoow,", "jiifto"], ["Isagay la dhalatee;", "jiifto"], ["Nimankii dhab-dhabi jirey", "jiifto"], ["Qardoofada dhexdooda ah.", "jiifto"], ["Ilmo gabax ka siiyoo!", "jiifto"], ["Looma uumin keligaa", "jiifto"], ["Tuska roobka dayruhu", "jiifto"], ["Maxaa gabay tilmaannaa", "jiifto"], ["Heegan baan ahaayoo,", "jiifto"], ["Inay dawga haystaan", "jiifto"], ["Adigay la gooshoo", "jiifto"], ["Maadigaa ah Gaarriye?", "jiifto"], ["Geelana xasilin jirey;", "jiifto"], ["Abwaankii xiddigin jirey,", "jiifto"], ["Kolkaad gelin is-dhugateen", "jiifto"], ["Gurigaad ku hoyan layd", "jiifto"], ["Ilkahaa caddaanka ah", "jiifto"], ["Cirridkeeda dhuxusha ah", "jiifto"]]; const bad = C.filter(([tx, id]) => !E.analyzeLine(tx).matches.some(m => m.id === id)).map(c => c[0]); A(bad.length === 0, bad.join(' | ')); });
   t('Heerarka ilaha', 'Ilaha oo dhan waxay leeyihiin heer (1/2)', () => A(K.SOURCES.every(x => [1, 2].indexOf(x.tier) >= 0), K.SOURCES.filter(x => !x.tier).map(x => x.id).join(',')));
-  t('Xeerka Carraale', 'Dhisaska: jiifto, mooyaha, guuguule, gabay, caddalool, saar (Xabag b.97–100)', () => { const g = id => E.dhisStr(E.PROFILE_BY_ID['c.' + id].dhis); return g('jiifto') === '(5,4) (6,3) (7,2) (8,1) (9,0)' && g('mooyaha') === '(2,2) (3,1) (4,0)' && g('guuguule') === '(3,2) (4,1) (5,0)' && g('gabay') === '(12,8) (13,7) (14,6) (15,5) (16,4) (17,3) (18,2) (19,1) (20,0)' && g('caddalool') === '(5,3) (6,2) (7,1) (8,0)' && g('saar') === '(6,4) (7,3) (8,2) (9,1) (10,0)'; });
+  t('Xeerka Carraale', 'Dhisaska Carraale 1978: jiifto, geeraar, wiglo, gabay, buraanbur, heello, hees, saar', () => { const g = id => E.dhisStr(E.PROFILE_BY_ID['c.' + id].dhis); return g('jiifto') === '(5,4) (6,3) (7,2) (8,1) (9,0)' && g('geeraar') === '(6,3) (7,2)' && g('wiglo') === '(8,4) (9,3) (10,2) (11,1) (12,0)' && g('gabay') === '(13,7) (14,6) (15,5) (16,4) (17,3)' && g('buraanbur') === '(11,7) (12,6) (13,5) (14,4) (15,3) (16,2) (17,1) (18,0)' && g('heello') === '(8,4) (9,3) (10,2) (11,1)' && g('hees') === '(7,5) (8,4) (9,3) (10,2) (11,1)' && g('saar') === '(7,3) (8,2) (9,1) (10,0)'; });
+  t('Xeerka Carraale', 'Wadarta a+d waa isku mid xubin kasta gudaheeda (M joogto)', () => A(E.CAR_PROFILES.every(p => p.dhis.every(x => x[0] + x[1] === p.units))));
+  t('Xeerka Carraale', 'Sadarrada qoraalka 1978 waxay ku dhacaan dhiska saxda ah', () => { E.setSourceMode('C'); const need = [["Waa taan ku siiyee", 'c.jiifto', 5, 4], ["Ubaxuna tin iyo cidhib", 'c.jiifto', 9, 0], ["Sogob baan u galaaye", 'c.geeraar', 7, 2], ["Sogob baan u galaa", 'c.geeraar', 6, 2]]; const ok = need.every(([tx, id, a, d]) => { const m = E.analyzeLine(tx).matches.find(x => x.id === id); return m && m.car.a === a && m.car.d === d; }); E.setSourceMode('all'); return ok; });
+  t('Xeerka Carraale', 'Farcame geeraar 6,2 waa la calaamadeeyaa', () => { E.setSourceMode('C'); const m = E.analyzeLine('Sogob baan u galaa').matches.find(x => x.id === 'c.geeraar'); E.setSourceMode('all'); return !!m && m.car.farac === true; });
+  t('Xeerka Carraale', 'Buraanbur: hojis|hooris 6,4|5,3 iyo 7,3|5,3 (Nofember 1978)', () => { E.setSourceMode('C'); const m1 = E.analyzeLine('Intuu i caayaa buu reerka caawiyaa').matches.find(x => x.id === 'c.buraanbur'); const m2 = E.analyzeLine('Gabadhu waa Faaduumo wiilku waa Fariid').matches.find(x => x.id === 'c.buraanbur'); E.setSourceMode('all'); return !!m1 && !!m2 && m1.car.parts.h.join() === '6,4' && m1.car.parts.o.join() === '5,3' && m2.car.parts.h.join() === '7,3' && m2.car.parts.o.join() === '5,3'; });
+  t('Xeerka Carraale', 'Jiifto 6,3 iyo geeraar 6,3 waa isku dhis (koox)', () => { E.setSourceMode('C'); const ids = E.analyzeLine("Hooyaba la'aanteed").matches.map(x => x.id); E.setSourceMode('all'); return ids.indexOf('c.jiifto') >= 0 && ids.indexOf('c.geeraar') >= 0; });
+  t('Xeerka Carraale', 'Sadar aan dhis lahayn: closest Carraale (ma jabin)', () => { E.setSourceMode('C'); const l = E.analyzeLine('Waa'); const ok = l.matches.length === 0 && !!l.closest && l.closest.id.indexOf('c.') === 0; E.setSourceMode('all'); return ok; });
   t('Xeerka Carraale', 'Tusaalayaasha Xabag: (5,4) (6,3) (7,2) (8,1) (9,0) ka soo baxa sadarrada', () => { E.setSourceMode('C'); const need = [["Hooyooy la'aantaa", [5, 4]], ["Hooyaba la'aanteed", [6, 3]], ['Habartii docdeediyo', [7, 2]], ['Khamri yaanu idin hodin', [8, 1]], ['Ubaxuna tin iyo cidhib', [9, 0]]]; const ok = need.every(([tx, d]) => { const m = E.analyzeLine(tx).matches.find(x => x.id === 'c.jiifto'); return m && m.dheellitir[0] === d[0] && m.dheellitir[1] === d[1]; }); E.setSourceMode('all'); return ok; });
   t('Xeerka Carraale', 'Gaar: habka C wuxuu isticmaalaa Carraale kaliya; G iyo all ma ka kooban yihiin', () => { E.setSourceMode('C'); const c = E.activeProfiles().every(p => p.id.indexOf('c.') === 0); E.setSourceMode('G'); const g = E.activeProfiles().every(p => p.id.indexOf('c.') !== 0); E.setSourceMode('all'); const a = E.activeProfiles().every(p => p.id.indexOf('c.') !== 0); return c && g && a; });
   t('Heerarka ilaha', 'Carraale / Johnson 1983 / Dirkii = Heer 2 (isbarbardhig)', () => A(['D', 'J83'].every(id => K.SOURCES.find(x => x.id === id).tier === 2)));
@@ -2776,7 +2960,7 @@ async function pageGodad() {
     (p.car ? withMode.bind(null, 'C') : withAll)(() => {
       let m = null;
       if (s) { const rs = s.lines.map(t => E.analyzeLine(t)); for (const r of rs) { m = r.matches.find(x => x.id === p.id && x.farcame === null); if (m) break; } if (!m) for (const r of rs) { m = r.matches.find(x => x.id === p.id); if (m) break; } }
-      if (m) box.appendChild(gaarriyeChart(m));
+      if (m) box.appendChild(m.car ? carChart(m) : gaarriyeChart(m));
       else { const ids = E.CHART_MAP[baseId(p)] || []; ids.forEach(id => box.appendChild(figDOM({ spec: E.CHARTS[id], hit: null }, null))); if (!ids.length) box.appendChild(h('p', { class: 'chip mute', text: 'Jaantus gaar ah weli lama helin.' })); }
     });
     return box;
@@ -2919,7 +3103,7 @@ async function pageNote() {
     const m0 = x.l.matches.find(q => q.id === domId) || x.l.matches[0];
     if (!m0) return;
 
-    const chart = gaarriyeChart(m0);
+    const chart = m0.car ? h('div', { class: 'gch' }, h('div', { class: 'gfig' }, carMiniChart(m0))) : gaarriyeChart(m0);
     const diagrams = chart.querySelectorAll('.gfig');
     diagrams.forEach(diagram => {
       const frame = h('div', { class: 'nfix-visual' });
@@ -3003,6 +3187,7 @@ async function pageNote() {
       rect.addEventListener('click', go);
       rect.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       svg.appendChild(rect);
+      if (modeOf() === 'C' && o.x.ids.length) { rect.setAttribute('fill', '#1f6fa8'); const lh = Math.min(hh, (2 * o.x.l.longCount / maxU) * (base - top)); svg.appendChild(sv('rect', { x: x0, y: base - lh, width: bw, height: lh, rx: 3, fill: '#e0662b', opacity: isSel ? 1 : .8, 'pointer-events': 'none' })); }
     });
 
     bar.appendChild(svg);
