@@ -250,7 +250,7 @@ details summary{cursor:pointer;font-weight:600}
 
 
 /* Banner: godka maansada + boqolkiiba */
-.gban{display:grid;grid-template-columns:1fr minmax(150px,260px);gap:6px 18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);border-left:6px solid var(--mute)}
+.gban{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);border-left:6px solid var(--mute)}
 .gban.ok{border-left-color:var(--ok,#2a7)}.gban.warn{border-left-color:var(--warn,#c80)}.gban.bad{border-left-color:var(--bad,#b22)}
 .gban small{display:block;color:var(--mute);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
 .gban .gbt b{font-family:var(--serif);font-size:1.45rem;line-height:1.2}
@@ -258,7 +258,23 @@ details summary{cursor:pointer;font-weight:600}
 .gban .gbar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.gban .gbar i{display:block;height:100%;background:var(--mute)}
 .gban.ok .gbar i{background:var(--ok,#2a7)}.gban.warn .gbar i{background:var(--warn,#c80)}.gban.bad .gbar i{background:var(--bad,#b22)}
 .gban .gbs{grid-column:1/-1;color:var(--mute);font-size:.82rem}
-@media(max-width:560px){.gban{grid-template-columns:1fr}}
+.gban .gpie{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.gban .gpie::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card,#fff)}
+.gban .gpie b{position:relative;font-size:1.05rem}
+@media(max-width:560px){.gban .gpie{width:68px;height:68px}.gban .gpie::before{inset:9px}.gban .gbt b{font-size:1.2rem}}
+.nlfab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:var(--shadow)}
+@media(min-width:861px){.nlfab{left:272px}}
+.nsc{padding:10px 12px}.nstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x proximity}
+.ncirc{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:650 .78rem var(--sans);cursor:pointer;padding:0;scroll-snap-align:center}
+.ncirc.bad{border-color:var(--bad,#b22)}.ncirc.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nsl{margin:2px 2px 0}
+.t2g{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.t2g{grid-template-columns:1fr}}
+.t2g select,.t2g input[type=text]{width:100%;margin-bottom:6px}
+.ub{display:flex;gap:3px;align-items:flex-end;height:52px}.ub i{flex:1;border-radius:3px 3px 0 0;min-width:6px}
+.ub .u1{height:45%;background:var(--c-xag)}.ub .u2{height:100%;background:var(--c-q)}
+.ub .uv{height:72%;background:repeating-linear-gradient(45deg,var(--c-amb),var(--c-amb) 3px,transparent 3px,transparent 6px)}
+.ub .dok{height:100%;background:var(--c-xag)}.ub .dbad{height:100%;background:var(--bad,#b22)}.ub .dv{height:100%;background:var(--c-far)}
+.ubl{display:flex;gap:3px}.ubl span{flex:1;min-width:6px;text-align:center;font:.62rem var(--mono,monospace);color:var(--mute)}
 /* Note Live v2: switches kor, sanduuq, hoosna laba card (jaantus + bar toosan) */
 .nwrap.v2{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important;gap:12px}
 .nsw{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 14px}
@@ -2369,14 +2385,17 @@ async function pageAnalyze() {
   if (ST.result) { ST.tab = 'lines'; renderResult(out); }
   else if ((ST.text || '').trim()) { doAnalyze().then(() => { ST.tab = 'lines'; ST.sel = null; renderResult(out); }); }
   else setTimeout(() => go('note'), 0);
+  root.appendChild(h('button', { class: 'btn primary nlfab', 'aria-label': 'Ku laabo Note Live', on: { click: () => go('note') } }, '← Note Live'));
+  root.style.paddingBottom = '56px';
   return root;
 }
 
 function godBanner(title, frac, sub, kind, label) {
   const p = Math.max(0, Math.min(100, Math.round(frac * 100)));
+  const col = kind === 'ok' ? 'var(--ok,#2a7)' : kind === 'warn' ? 'var(--warn,#c80)' : kind === 'bad' ? 'var(--bad,#b22)' : 'var(--mute)';
   return h('div', { class: 'gban ' + kind, role: 'status' },
     h('div', { class: 'gbt' }, h('small', { text: label || 'Godka maansada' }), h('b', { text: title })),
-    h('div', { class: 'gbp' }, h('b', { text: p + '%' }), h('div', { class: 'gbar', role: 'img', 'aria-label': p + ' boqolkiiba' }, h('i', { style: 'width:' + p + '%' }))),
+    h('div', { class: 'gpie', role: 'img', 'aria-label': p + ' boqolkiiba', style: 'background:conic-gradient(' + col + ' ' + p + '%,var(--line) 0)' }, h('b', { text: p + '%' })),
     h('div', { class: 'gbs', text: sub }));
 }
 function unitsLegend(full) {
@@ -2431,14 +2450,14 @@ function renderResult(host) {
     unitsLegend(true),
     h('p', { class: 'chip mute', text: R.lines.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' + (S.ambiguousLines ? ' · ' + S.ambiguousLines + ' sadar oo dhafane aan go\'aamin ah leh' : '') }));
   host.appendChild(sum);
-  const tabs = isCar() ? [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Carraale'], ['allit', 'Xarafraac & ku-celcelin']] : [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['gch', 'Jaantuska Gaarriye'], ['tus', 'Tusayaasha buugga'], ['allit', 'Xarafraac & ku-celcelin']];
+  const tabs = isCar() ? [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['two', 'Laba sadar'], ['gch', 'Jaantuska Carraale'], ['allit', 'Xarafraac & ku-celcelin']] : [['lines', 'Sadarro'], ['cmp', 'Isbarbar-dhig'], ['two', 'Laba sadar'], ['gch', 'Jaantuska Gaarriye'], ['tus', 'Tusayaasha buugga'], ['allit', 'Xarafraac & ku-celcelin']];
   host.appendChild(h('div', { class: 'tabs', role: 'tablist', style: 'margin-top:16px' }, tabs.map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); } }, text: l }))));
   const body = h('div'); host.appendChild(body);
   renderTab(body, host);
 }
 
 function renderTab(body, host) {
-  if (ST.tab === 'lines') tabLines(body, host); else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha Gaarriye (Mahadho) — dhammaan' }), h('p', { class: 'note info', text: 'Sanduuq kasta waa liis xulasho: sadar kasta wuxuu mid ka dooranayaa sanduuq kasta; isku-xidhaha (1) waa xundhurta. Tusayaasha 15–16 waa sawirro yaryar oo buugga ku jira (looma koobiyeynin); 17 waa tusaha ereyada xidhbeeg/xidhbesoore.' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
+  if (ST.tab === 'lines') tabLines(body, host); else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'two') tabTwo(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha Gaarriye (Mahadho) — dhammaan' }), h('p', { class: 'note info', text: 'Sanduuq kasta waa liis xulasho: sadar kasta wuxuu mid ka dooranayaa sanduuq kasta; isku-xidhaha (1) waa xundhurta. Tusayaasha 15–16 waa sawirro yaryar oo buugga ku jira (looma koobiyeynin); 17 waa tusaha ereyada xidhbeeg/xidhbesoore.' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
 }
 const isMobile = () => window.matchMedia('(max-width:860px)').matches;
 
@@ -2461,6 +2480,7 @@ function mobileResult(host) {
     const need = ne.filter(l => !okLine(l)).slice(0, 8);
     body.appendChild(h('div', { class: 'card' }, h('h3', { text: 'U baahan hubin (' + ne.filter(l => !okLine(l)).length + ')' }), need.length ? need.map(l => h('button', { class: 'lcard', 'aria-label': 'Sadar ' + l.no, on: { click: () => gotoLine(l.no) } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, statusChip(l.status)))) : h('p', { class: 'chip ok', text: isCar() ? 'Dhammaan sadarradu dhis Carraale way leeyihiin.' : 'Dhammaan sadarradu godka way gelayaan.' })));
   } else if (ST.mt === 'sadar') {
+    body.appendChild(numStrip(R, no => { ST.sel = no; renderResult(host); }));
     const F = isCar() ? [['all', 'Dhammaan ' + ne.length], ['ok', 'Dhis la helay ' + ne.filter(okLine).length], ['bad', 'Dhis ma jiro ' + ne.filter(l => !okLine(l)).length]] : [['all', 'Dhammaan ' + ne.length], ['ok', 'Sax ' + ne.filter(okLine).length], ['bad', 'Khalad ' + ne.filter(l => !okLine(l)).length], ['far', 'Farcame ' + ne.filter(farLine).length]];
     if (!F.some(f => f[0] === ST.mf)) ST.mf = 'all';
     body.appendChild(h('div', { class: 'mfl' }, F.map(([id, l]) => h('button', { 'aria-pressed': ST.mf === id ? 'true' : 'false', on: { click: () => { ST.mf = id; renderResult(host); } }, text: l }))));
@@ -2474,7 +2494,7 @@ function mobileResult(host) {
     if (R.lines.length > ST.shown) list.appendChild(h('button', { class: 'btn sm', on: { click: () => { ST.shown += 300; renderResult(host); } } }, 'Tus sadarro kale (' + (R.lines.length - ST.shown) + ')'));
     body.appendChild(list);
   } else if (ST.mt === 'jaantus') {
-    body.appendChild(rt('gch')); body.appendChild(rt('cmp'));
+    body.appendChild(rt('gch')); body.appendChild(rt('cmp')); body.appendChild(rt('two'));
   } else if (ST.mt === 'xaraf') {
     body.appendChild(rt('allit')); if (!isCar()) body.appendChild(rt('tus'));
   } else {
@@ -2496,7 +2516,53 @@ function tabLines(body, host) {
   const col = !!ST.listCol;
   const tog = h('button', { class: 'btn sm', title: col ? 'Fur liiska sadarrada' : 'Laabo liiska sadarrada', 'aria-expanded': col ? 'false' : 'true', on: { click: () => { ST.listCol = !ST.listCol; tabLinesRefresh(body, host); } } }, col ? '▶' : '◀ Laabo liiska');
   const left = h('div', { class: 'card listcard' + (col ? ' col' : '') }, h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, col ? null : h('strong', { text: 'Sadarrada (' + L.length + ')' }), tog), col ? null : h('div', { class: 'scroll' }, tb), col ? null : more);
+  body.appendChild(numStrip(R, no => { ST.sel = no; tabLinesRefresh(body, host); }));
   body.appendChild(h('div', { class: 'split' + (col ? ' listcol' : '') }, left, insp));
+}
+function numStrip(R, onPick) {
+  const ne = R.lines.filter(l => !l.empty);
+  const strip = h('div', { class: 'nstrip', role: 'tablist', 'aria-label': 'Sadarrada' });
+  ne.slice(0, ST.shown).forEach(l => strip.appendChild(h('button', { type: 'button', role: 'tab', class: 'ncirc' + (ST.sel === l.no ? ' sel' : '') + (l.matches.length ? '' : ' bad'), 'aria-selected': ST.sel === l.no ? 'true' : 'false', 'aria-label': 'Sadar ' + l.no, title: l.text.trim(), on: { click: () => onPick(l.no) }, text: String(l.no) })));
+  setTimeout(() => { const s = strip.querySelector('.sel'); if (s) strip.scrollLeft = Math.max(0, s.offsetLeft - strip.clientWidth / 2 + s.offsetWidth / 2); }, 0);
+  const cur = R.lines.find(x => x.no === ST.sel);
+  return h('div', { class: 'card nsc' }, strip, h('p', { class: 'poemline nsl', text: cur ? cur.no + '. ' + cur.text.trim() : 'Taabo number si aad u aragto sadarka.' }));
+}
+function ubars(seq) {
+  const cls = v => v === 'V' ? 'uv' : v === 2 ? 'u2' : 'u1';
+  return h('div', null, h('div', { class: 'ub' }, seq.map(v => h('i', { class: cls(v), title: String(v) }))), h('div', { class: 'ubl' }, seq.map(v => h('span', { text: v === 'V' ? '1/2' : String(v) }))));
+}
+function tabTwo(body) {
+  const R = ST.result; const ne = R.lines.filter(l => !l.empty);
+  if (!ne.length) { body.appendChild(h('div', { class: 'card' }, h('p', { text: 'Sadarro la isbarbar-dhigo ma jiraan.' }))); return; }
+  const T = ST.two || (ST.two = { a: null, b: null, ta: '', tb: '' });
+  if (!ne.some(l => l.no === T.a)) T.a = ne.some(l => l.no === ST.sel) ? ST.sel : ne[0].no;
+  if (!ne.some(l => l.no === T.b)) T.b = (ne.find(l => l.no !== T.a) || ne[0]).no;
+  const get = k => { const tx = T['t' + k]; if (tx && tx.trim()) { const a = E.analyzeLine(tx); a.no = '✎'; return a; } return ne.find(l => l.no === T[k]); };
+  const la = get('a'), lb = get('b');
+  const redo = () => { body.textContent = ''; tabTwo(body); };
+  const card = (k, title, l) => {
+    const sel = h('select', { 'aria-label': title, on: { change: e => { T[k] = +e.target.value; T['t' + k] = ''; redo(); } } }, ne.map(x => h('option', { value: x.no, selected: x.no === T[k] && !T['t' + k], text: x.no + '. ' + x.text.trim().slice(0, 42) })));
+    const inp = h('input', { type: 'text', placeholder: 'Ama qor sadar cusub (sida Note Live)', value: T['t' + k], 'aria-label': title + ' — qoraal cusub', on: { change: e => { T['t' + k] = e.target.value; redo(); } } });
+    return h('div', null, h('h3', { text: title }), sel, inp, h('p', { class: 'poemline', text: l.text.trim() }),
+      l.empty ? h('p', { class: 'chip warn', text: 'Shaqal lama helin.' }) : [ubars(l.seq),
+        h('div', { class: 'row', style: 'margin-top:8px' }, h('span', { class: 'chip mute', text: l.alan + ' alan' }), h('span', { class: 'chip mute', text: (isCar() ? 'M ' : 'Shaqal ') + (l.unitsMin === l.unitsMax ? l.unitsMin : l.unitsMin + '–' + l.unitsMax) }),
+          l.matches.length ? l.matches.map(m => h('span', { class: 'chip ' + (m.farcame !== null ? 'info' : 'ok'), text: m.nameSo.split(' (')[0] + (m.farcame !== null ? ' +f' : '') })) : h('span', { class: 'chip bad', text: 'Jaan ma helin' }))]);
+  };
+  const ida = la.matches.map(m => m.id), idb = lb.matches.map(m => m.id);
+  const common = ida.filter(x => idb.includes(x));
+  const sa = la.seq || [], sb = lb.seq || []; const n = Math.max(sa.length, sb.length);
+  const diffs = []; const cells = [];
+  for (let i = 0; i < n; i++) { const x = sa[i], y = sb[i]; const same = x === y; const amb = x === 'V' || y === 'V'; if (x === undefined || y === undefined || (!same && !amb)) { diffs.push(i + 1); cells.push('dbad'); } else cells.push(same ? 'dok' : 'dv'); }
+  const nm = id => E.PROFILE_BY_ID[id] ? E.PROFILE_BY_ID[id].nameSo.split(' (')[0] : id;
+  const res = h('div', { class: 'card' }, h('h3', { text: 'Natiijada isbarbar-dhigga' }),
+    h('div', { class: 'row' }, h('span', { class: 'chip ' + (common.length ? 'ok' : 'bad'), text: common.length ? 'Isku god: ' + common.map(nm).join(', ') : 'Kala god' }),
+      h('span', { class: 'chip ' + (diffs.length ? 'info' : 'ok'), text: diffs.length ? 'Kala duwanaansho: alan ' + diffs.join(', ') : 'Jaantus isku mid' }),
+      sa.length !== sb.length ? h('span', { class: 'chip bad', text: 'Tirada alanka: ' + sa.length + ' vs ' + sb.length }) : null),
+    n ? h('div', { style: 'margin-top:10px' }, h('div', { class: 'ub', style: 'height:34px' }, cells.map(c => h('i', { class: c }))),
+      h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--c-xag)' }), 'isku mid'), h('span', null, h('i', { style: 'background:var(--bad,#b22)' }), 'kala duwan'), h('span', null, h('i', { style: 'background:var(--c-far)' }), 'dhafane (1/2)'))) : null,
+    h('p', { class: 'chip mute', text: 'Dhafane (1/2) lama tiriyo kala duwanaansho: waxay noqon kartaa 1 ama 2.' }));
+  body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Laba sadar — isbarbar-dhig' }), h('div', { class: 't2g' }, card('a', 'Sadar A (Note Live)', la), card('b', 'Sadar B (app-ka)', lb))));
+  body.appendChild(res);
 }
 function tabLinesRefresh(body, host) { body.textContent = ''; tabLines(body, host); }
 
