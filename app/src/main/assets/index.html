@@ -267,7 +267,7 @@ details summary{cursor:pointer;font-weight:600}
 @media(max-width:560px){.gban .gpie{width:68px;height:68px}.gban .gpie::before{inset:9px}.gban .gbt b{font-size:1.2rem}}
 .nlfab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:var(--shadow)}
 @media(min-width:861px){.nlfab{left:272px}}
-.nsc{padding:10px 12px}.nstrip{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 8px;scroll-snap-type:x proximity;}
+.nsc{padding:10px 12px}.nstrip{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow-y:auto;overflow-x:hidden;padding:6px 4px 8px;overscroll-behavior:contain}
 .ncirc{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:650 .78rem var(--sans);cursor:pointer;padding:0;scroll-snap-align:center}
 .ncirc.bad{border-color:var(--bad,#b22)}.ncirc.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nsl{margin:2px 2px 0}
@@ -2515,7 +2515,7 @@ function mobileResult(host) {
     const list = h('div', { class: 'card' });
     R.lines.slice(0, ST.shown).forEach(l => {
       if (l.empty || !pass(l)) return;
-      list.appendChild(h('button', { class: 'lcard' + (ST.sel === l.no ? ' sel' : ''), 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = l.no; renderResult(host); setTimeout(() => { const el = document.querySelector('.lcard.sel'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 200 }); }, 0); } } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, l.matches.slice(0, 2).map(m => h('span', { class: 'chip mute', text: m.nameSo.split(' (')[0] })), statusChip(l.status))));
+      list.appendChild(h('button', { class: 'lcard' + (ST.sel === l.no ? ' sel' : ''), 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = l.no; renderResult(host); setTimeout(() => { const el = document.querySelector('.lcard.sel'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 300 }); }, 0); } } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, l.matches.slice(0, 2).map(m => h('span', { class: 'chip mute', text: m.nameSo.split(' (')[0] })), statusChip(l.status))));
       if (ST.sel === l.no) { const insp = h('div', { class: 'card', id: 'insp' }); renderInspector(insp); list.appendChild(insp); }
     });
     if (R.lines.length > ST.shown) list.appendChild(h('button', { class: 'btn sm', on: { click: () => { ST.shown += 300; renderResult(host); } } }, 'Tus sadarro kale (' + (R.lines.length - ST.shown) + ')'));
@@ -2546,7 +2546,7 @@ function numStrip(R, onPick) {
   const ne = R.lines.filter(l => !l.empty);
   const strip = h('div', { class: 'nstrip', role: 'tablist', 'aria-label': 'Sadarrada' });
   ne.slice(0, ST.shown).forEach(l => strip.appendChild(h('button', { type: 'button', role: 'tab', class: 'ncirc' + (ST.sel === l.no ? ' sel' : '') + (l.matches.length ? '' : ' bad'), 'aria-selected': ST.sel === l.no ? 'true' : 'false', 'aria-label': 'Sadar ' + l.no, title: l.text.trim(), on: { click: () => onPick(l.no) }, text: String(l.no) })));
-  setTimeout(() => { const s = strip.querySelector('.sel'); if (s) strip.scrollLeft = Math.max(0, s.offsetLeft - strip.clientWidth / 2 + s.offsetWidth / 2); }, 0);
+  setTimeout(() => { const s = strip.querySelector('.sel'); if (s) strip.scrollTop += s.getBoundingClientRect().top - strip.getBoundingClientRect().top - 6; }, 0);
   const cur = R.lines.find(x => x.no === ST.sel);
   return h('div', { class: 'card nsc' }, strip, h('p', { class: 'poemline nsl', text: cur ? cur.no + '. ' + cur.text.trim() : 'Taabo number si aad u aragto sadarka.' }));
 }
