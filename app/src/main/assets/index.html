@@ -3689,6 +3689,17 @@ async function boot() {
   const setMenu = o => { $('#side').classList.toggle('open', o); document.body.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); };
   $('#menuBtn').addEventListener('click', () => setMenu(!$('#side').classList.contains('open')));
   document.addEventListener('click', e => { if ($('#side').classList.contains('open') && !e.target.closest('#side') && !e.target.closest('#menuBtn')) setMenu(false); });
+  /* Back button (Android): close menu/sheet -> scroll to top -> Note Live -> (native: double-press to exit) */
+  window.SPE_BACK = () => {
+    try {
+      if (QM_SHEET) { closeQmSheet(); return true; }
+      if ($('#side').classList.contains('open')) { setMenu(false); return true; }
+      const ae = document.activeElement; if (ae && (ae.tagName === 'SELECT')) { ae.blur(); }
+      if ((window.scrollY || document.documentElement.scrollTop || 0) > 40) { window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+      if (ST.page && ST.page !== 'note') { go('note'); return true; }
+    } catch (e) { }
+    return false;
+  };
   $('#themeBtn2').addEventListener('click', () => $('#themeBtn').click());
     document.querySelectorAll('#bnav button').forEach(b => b.addEventListener('click', () => go(b.getAttribute('data-p'))));
   let wasM = isMobile(); window.addEventListener('resize', () => { const m = isMobile(); if (m !== wasM) { wasM = m; const ra = document.querySelector('#resultArea'); if (ST.page === 'analyze' && ra && ST.result) renderResult(ra); } });

@@ -122,5 +122,19 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); if (web != null) web.saveState(b); }
 
-    @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    private long lastBack = 0;
+
+    @Override public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        // JS first: closes menu/sheet, scrolls to top, or returns to Note Live. Otherwise require a double press to exit.
+        web.evaluateJavascript("(function(){try{return window.SPE_BACK?window.SPE_BACK():false}catch(e){return false}})()", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) {
+                if ("true".equals(v)) return;
+                long now = System.currentTimeMillis();
+                if (now - lastBack < 2000) { finish(); return; }
+                lastBack = now;
+                Toast.makeText(MainActivity.this, "Mar kale riix Back si aad uga baxdo", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
 }
