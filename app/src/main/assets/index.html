@@ -85,7 +85,7 @@ tr.line td.txt{font-family:var(--serif);font-size:1.02rem}
 .tabs button[aria-selected=true]{background:var(--card-b);box-shadow:var(--shadow-in);color:var(--ink)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.9rem}.kv dt{color:var(--mute)}.kv dd{margin:0}
-.meter{overflow-x:auto;padding:6px 0}.meter svg{display:block;min-width:100%}
+.meter{padding:6px 0;max-width:100%}.meter svg{display:block;width:100%;max-width:640px;height:auto}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--ink2);margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
@@ -1894,10 +1894,12 @@ function roleMap(line, match) {
 }
 function meterSVG(line, match) {
   const cw = 30, gap = 3, wgap = 14, top = 26, bar = 28; let x = 6;
-  const role = roleMap(line, match); const g = sv('g'); const marks = [];
+  const role = roleMap(line, match); let g = sv('g'); const rowsG = [g]; const rowH = top + bar + 44, rowW = 440; let maxX = 0;
   let idx = 0;
   line.words.forEach((w, wi) => {
     if (w.skipped) return;
+    const ww = w.nuclei.reduce((a, n) => a + (n.v === 'V' ? cw * 1.5 : cw * n.v), 0);
+    if (x + ww > rowW && x > 6) { maxX = Math.max(maxX, x); x = 6; g = sv('g', { transform: 'translate(0,' + rowsG.length * rowH + ')' }); rowsG.push(g); }
     const wx0 = x;
     w.nuclei.forEach((n, ni) => {
       const v = n.v; const wdt = v === 'V' ? cw * 1.5 : cw * v; const r = role[idx] || {};
@@ -1918,9 +1920,9 @@ function meterSVG(line, match) {
     g.appendChild(sv('text', { x: wx0, y: top + bar + 36, fill: 'var(--mute)', 'font-size': 10 }, w.raw.length > 14 ? w.raw.slice(0, 13) + '…' : w.raw));
     x += wgap;
   });
-  const width = Math.max(x + 6, 120), height = top + bar + 44;
-  const svg = sv('svg', { viewBox: '0 0 ' + width + ' ' + height, width: width, height: height, role: 'img', 'aria-label': 'Muuqaalka miisaanka sadarka: ' + E.seqToStr(line.seq) });
-  svg.appendChild(g); return h('div', { class: 'meter' }, svg);
+  maxX = Math.max(maxX, x); const width = Math.max(maxX + 6, 120), height = rowH * rowsG.length;
+  const svg = sv('svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'xMinYMin meet', role: 'img', 'aria-label': 'Muuqaalka miisaanka sadarka: ' + E.seqToStr(line.seq) });
+  rowsG.forEach(r => svg.appendChild(r)); return h('div', { class: 'meter' }, svg);
 }
 
 /* ---------- Jaantusyada Gaarriye (DOM): sanduuq + isku-xidhe, sida buugga ---------- */
