@@ -1936,6 +1936,11 @@ function figEl(e, hi, hitFig) {
   return h('div', { class: 'gbx' + (e.core ? ' core' : '') }, e.rows.map((r, i) => h('div', { class: 'grow' + (hitFig && i === hi ? ' hit' : '') + (r.nw ? ' new' : ''), title: r.n != null ? r.n + ' sadar (diiwaanka Hagarlaawe)' + (r.nw ? ' · buugga Mahadho kuma jiro' : '') : null, text: r.t.replace(/\s+/g, ' ') + (r.n != null ? '  ×' + r.n : '') })));
 }
 const EXCACHE = new Map();
+// Sadarro tusaale ah oo gacanta looga bixiyay (la bixiyay isticmaaluhu) — Tusaha 12 (xerta) iyo Tusaha 18
+const FIXED_EX = {
+  12: ['Waddaadadu heerka xaydhaleh way cunaane', 'illaahay maad ka yaabtaanoodna siisaa', 'Wankii badhi kaa balaayada kaa Sabaale', 'Kuraankuro buuraneey riyi waa balaayee'],
+  18: ['Hooyo caano I sii', 'Horta reerku ha dego']
+};
 function exampleLine(sp) {
   if (EXCACHE.has(sp)) return EXCACHE.get(sp);
   let res = null; const prevMode = E.getSourceMode(); E.setSourceMode('all');
@@ -1957,7 +1962,7 @@ function figDOM(f, m, txt) {
   return h('div', { class: 'gfigwrap' },
     h('div', { class: 'row' }, h('strong', { text: ttl }), sp.pg ? h('span', { class: 'chip mute', text: 'b.' + sp.pg }) : null, sp.generated ? h('span', { class: 'chip warn', text: 'jaantus la soo saaray — buugga kuma jiro' }) : null, sp.god ? h('span', { class: 'chip info', text: 'God xeerarka kale — ma aha Gaarriye (Heer C)' }) : null, (sp.hagar || sp.hagarLeft) ? h('span', { class: 'chip warn', text: sp.hagar ? 'Jaantuska Hagarlaawe — la soo saaray diiwaanka (Heer C)' : 'sanduuqa bidix: Jaantuska Hagarlaawe' }) : null),
     row,
-    (() => { if (txt) return h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), txt.trim()); if (hit) return null; const ex = exampleLine(sp); return ex ? h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), ex.t, h('span', { class: 'gexp', text: ' — ' + ex.p })) : h('div', { class: 'gex mute' }, 'Sadar waafaqsan: lama helin diiwaanka.'); })(),
+    (() => { if (txt) return h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), txt.trim()); if (hit) return null; if (FIXED_EX[sp.no]) return h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan (tusaale): ' }), FIXED_EX[sp.no].map((t, i) => h('div', { text: (i + 1) + '. ' + t }))); const ex = exampleLine(sp); return ex ? h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), ex.t, h('span', { class: 'gexp', text: ' — ' + ex.p })) : h('div', { class: 'gex mute' }, 'Sadar waafaqsan: lama helin diiwaanka.'); })(),
     m ? h('div', { class: 'gscan mono', text: scanStr(m) }) : null,
     m && !hit ? h('p', { class: 'chip bad', text: 'Sadarkan ma gasho safaf kasta oo tusahan ah — waxaa laga yaabaa in Cali Ileeye / matoorku oggolyihiin qaab buugga Gaarriye ka maqan; eeg sharaxaadda.' }) : null,
     sp.fix ? h('p', { class: 'gnote', text: 'Ogeysiis: ' + sp.fix }) : null,
