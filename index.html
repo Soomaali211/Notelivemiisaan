@@ -104,7 +104,6 @@ details summary{cursor:pointer;font-weight:600}
   .side{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-105%);transition:transform .2s;height:100vh;z-index:39;padding-top:66px}
   body.menu-open #asw{display:none!important}
   body.menu-open .nlfab{display:none!important}
-  .nstrip{top:150px}
   .side.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.35)}
   .menu-btn{display:inline-flex}
   .g2,.g3,.g4{grid-template-columns:1fr}
@@ -268,7 +267,7 @@ details summary{cursor:pointer;font-weight:600}
 @media(max-width:560px){.gban .gpie{width:68px;height:68px}.gban .gpie::before{inset:9px}.gban .gbt b{font-size:1.2rem}}
 .nlfab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:var(--shadow)}
 @media(min-width:861px){.nlfab{left:272px}}
-.nsc{padding:10px 12px}.nstrip{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 8px;scroll-snap-type:x proximity;position:sticky;top:104px;z-index:30;background:var(--bg1,var(--bg));border-bottom:1px solid var(--line)}
+.nsc{padding:10px 12px}.nstrip{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 8px;scroll-snap-type:x proximity;}
 .ncirc{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:650 .78rem var(--sans);cursor:pointer;padding:0;scroll-snap-align:center}
 .ncirc.bad{border-color:var(--bad,#b22)}.ncirc.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nsl{margin:2px 2px 0}
@@ -569,6 +568,13 @@ details summary{cursor:pointer;font-weight:600}
 .qm-tg{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.92rem}
 .qm-tg input{width:18px;height:18px}
 html.qm-lock,html.qm-lock body{overflow:hidden}
+
+.ftabs{display:flex!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;position:sticky;top:104px;z-index:35;background:var(--bg1,var(--bg));padding:5px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+.ftabs button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--ink2);font:600 .82rem var(--sans);padding:9px 6px;border-radius:10px;white-space:nowrap;cursor:pointer;text-align:center}
+.ftabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+.ftabs .nlb{flex:1 1 0;background:#6b3f2a;color:#fff;margin-right:4px}
+.nsc{position:sticky;top:160px;z-index:30;background:var(--bg1,var(--bg))!important;padding:6px 10px!important;margin-bottom:10px}.nsc .nsl{margin:2px 0 0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.ftabs{top:98px}.ftabs button{font-size:.7rem;padding:9px 2px}.nsc{top:150px}}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
@@ -2401,14 +2407,13 @@ async function pageAnalyze() {
   const swMode = () => swSt.C ? 'C' : swSt.G && swSt.T2 ? 'all' : swSt.G ? 'G' : swSt.T2 ? 'other' : 'none';
   const swEl = (key, lsKey, label) => { const inp = h('input', { type: 'checkbox', role: 'switch', 'aria-label': label }); swIn[key] = inp; inp.checked = swSt[key]; inp.addEventListener('change', async () => { swSt[key] = inp.checked; LS.set(lsKey, inp.checked); excl(key); const md = swMode(); if (md === 'none') { toast('Dooro ugu yaraan hal ilo.'); return; } E.setSourceMode(md); if (ST.text && ST.text.trim() && ST.result) { await doAnalyze(); renderResult(out); } }); return h('label', { class: 'sw' }, inp, h('span', { class: 'trk' }), h('span', null, h('b', { text: label }))); };
   const swBar = h('div', { class: 'card nsw', id: 'asw' }, swEl('G', 'swG', 'Gaarriye'), swEl('T2', 'swT2', 'Xeerarka kale'), swEl('C', 'swC', 'Carraale'));
-  root.appendChild(h('div', { class: 'row aback' }, h('button', { class: 'btn sm', on: { click: () => go('note') } }, '← Note Live'), h('b', { text: ST.title || 'Falanqayn buuxda' })));
+  root.appendChild(h('div', { class: 'row aback' }, h('b', { text: ST.title || 'Falanqayn buuxda' })));
   root.appendChild(swBar);
   root.appendChild(inputCard); root.appendChild(bar);
   root.appendChild(out);
   if (ST.result) { ST.tab = 'lines'; renderResult(out); }
   else if ((ST.text || '').trim()) { doAnalyze().then(() => { ST.tab = 'lines'; ST.sel = null; renderResult(out); }); }
   else setTimeout(() => go('note'), 0);
-  root.appendChild(h('button', { class: 'btn primary nlfab', 'aria-label': 'Ku laabo Note Live', on: { click: () => go('note') } }, '← Note Live'));
   root.style.paddingBottom = '56px';
   return root;
 }
@@ -2467,12 +2472,12 @@ function renderResult(host) {
   host.appendChild(godBannerFromSummary(S));
   host._rr = true; if (isMobile()) { if (!R.lines.some(x => x.no === ST.sel)) { const f = R.lines.find(x => !x.empty); ST.sel = f ? f.no : null; } return mobileResult(host); }
   if (!R.lines.some(x => x.no === ST.sel)) { const f = R.lines.find(x => !x.empty); ST.sel = f ? f.no : null; }
-  const sum = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Soo koobid' }), h('div', { class: 'row' }, h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'rep'; renderResult(host); } } }, 'Warbixin'), h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'aiTab'; renderResult(host); } } }, 'AI'), h('button', { class: 'btn sm primary', on: { click: () => go('note') } }, '← Note Live'))), verdictNode(S),
+  const sum = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Soo koobid' }), h('div', { class: 'row' }, h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'rep'; renderResult(host); } } }, 'Warbixin'), h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'aiTab'; renderResult(host); } } }, 'AI'))), verdictNode(S),
     h('div', { class: 'row' }, S.ranking.slice(0, 8).map(r => h('span', { class: 'chip ' + (isCar() ? 'info' : r.coverage >= .6 ? 'ok' : 'mute'), title: K.STATUS_LABEL[r.status], text: r.nameSo + ': ' + r.lines + '/' + S.lineCount }))),
     h('h3', { text: isCar() ? 'Dhererka sadar kasta (M = alan + dheere)' : 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => { ST.sel = l.no; renderResult(host); }),
     unitsLegend(true),
     h('p', { class: 'chip mute', text: R.lines.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' + (S.ambiguousLines ? ' · ' + S.ambiguousLines + ' sadar oo dhafane aan go\'aamin ah leh' : '') }));
-  host.appendChild(tabBar(host, 'tabs', 'margin-top:16px'));
+  host.appendChild(tabBar(host, 'tabs', 'margin-top:12px'));
   if (ST.tab === 'lines') host.appendChild(sum);
   const body = h('div'); host.appendChild(body);
   renderTab(body, host);
@@ -2480,7 +2485,7 @@ function renderResult(host) {
 const TAB4 = () => [['lines', 'Sadarro'], ['two', 'Isbarbardhig'], ['jaan', 'Jaantus'], ['allit', 'Xarafraac']];
 function tabBar(host, cls, style) {
   if (!['lines', 'two', 'jaan', 'allit', 'rep', 'aiTab'].includes(ST.tab)) ST.tab = 'lines';
-  return h('div', { class: cls, role: 'tablist', style: style || '' }, TAB4().map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); if (cls === 'mseg') window.scrollTo(0, 0); } }, text: l })));
+  return h('div', { class: cls + ' ftabs', role: 'tablist', style: style || '' }, h('button', { class: 'nlb', type: 'button', 'aria-label': 'Ku laabo Note Live', on: { click: () => go('note') } }, '← Note Live'), TAB4().map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); if (cls === 'mseg') window.scrollTo(0, 0); } }, text: l })));
 }
 
 function renderTab(body, host) {
