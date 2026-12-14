@@ -3101,7 +3101,9 @@ async function pageDiwaan() {
   const body = h('div');
   let KALE = DIWAAN_KALE.slice();
   const list = () => ST2.tab === 'G' ? DIWAAN : KALE;
-  async function loadKale() { let ps = []; try { ps = (await DB.all('poems')).filter(p => p && p.imp && Array.isArray(p.lines)); } catch (e) { } ps.sort((a, b) => (a.author || '').localeCompare(b.author || '') || (a.seq || 0) - (b.seq || 0)); KALE = DIWAAN_KALE.concat(ps); }
+  async function loadKale() { let ps = []; try { ps = (await DB.all('poems')).filter(p => p && p.imp && Array.isArray(p.lines)); } catch (e) { } ps.sort((a, b) => (a.author || '').localeCompare(b.author || '') || (a.seq || 0) - (b.seq || 0));
+    ps = ps.map(p => { if (p.g) return p; try { withAll(() => { const t = E.analyzePoem(p.lines.join('\n'), {}).summary.ranking[0]; if (t) p = Object.assign({}, p, { g: t.nameSo.replace(/\s*\([^)]*\)\s*$/, ''), gi: t.id, p: Math.round(t.coverage * 100) }); }); } catch (e) { } return p; });
+    KALE = DIWAAN_KALE.concat(ps); }
   await loadKale();
   const normLine = t => t.normalize('NFC').replace(/[\u200B-\u200F\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
   function parsePoems(text, fb) {
