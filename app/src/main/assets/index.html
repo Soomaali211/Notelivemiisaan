@@ -3099,15 +3099,56 @@ async function pageDiwaan() {
   const root = h('div', { class: 'dw' });
   const ST2 = ST.dw || (ST.dw = { tab: 'G', q: '', open: null, at: null });
   const body = h('div');
-  const list = () => ST2.tab === 'G' ? DIWAAN : DIWAAN_KALE;
+  let KALE = DIWAAN_KALE.slice();
+  const list = () => ST2.tab === 'G' ? DIWAAN : KALE;
+  async function loadKale() { let ps = []; try { ps = (await DB.all('poems')).filter(p => p && p.imp && Array.isArray(p.lines)); } catch (e) { } ps.sort((a, b) => (a.author || '').localeCompare(b.author || '') || (a.seq || 0) - (b.seq || 0)); KALE = DIWAAN_KALE.concat(ps); }
+  await loadKale();
+  const normLine = t => t.normalize('NFC').replace(/[\u200B-\u200F\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
+  function parsePoems(text, fb) {
+    const out = []; let cur = null; const start = t => { cur = { title: t, lines: [] }; out.push(cur); };
+    text.split(/\r?\n/).forEach(raw => {
+      const hm = raw.match(/^\s*#{1,3}\s+(.+?)\s*#*\s*$/);
+      if (hm) { start(normLine(hm[1])); return; }
+      if (/^\s*[*\-=_~]{3,}\s*$/.test(raw)) { cur = null; return; }
+      const t = normLine(raw); if (!t) return;
+      if (!cur) start('');
+      cur.lines.push(t);
+    });
+    let n = 0; return out.filter(p => p.lines.length >= 2).map(p => { n++; if (!p.title) p.title = out.length > 1 ? fb + ' ' + n : fb; return p; });
+  }
+  function importPanel() {
+    const det = h('details', { class: 'card', open: !KALE.length });
+    det.appendChild(h('summary', { style: 'cursor:pointer;font-weight:700', text: 'Ku dar maansooyin (faylka ama qoraalka taleefankaaga)' }));
+    const au = h('input', { type: 'text', id: 'dwAuthor', placeholder: 'Magaca abwaanka (tusaale: Hadraawi)', value: ST2.author || '', style: 'width:100%;margin:8px 0', on: { input: e => { ST2.author = e.target.value; } } });
+    const fi = h('input', { type: 'file', id: 'dwFile', accept: '.txt,.text,.md,text/plain', multiple: true, style: 'width:100%;margin:4px 0' });
+    const ta = h('textarea', { id: 'dwPaste', rows: 5, placeholder: 'Ama halkan ku dheji qoraalka maansada…', style: 'width:100%;margin:6px 0' });
+    const msg = h('p', { class: 'note', text: 'Maansooyinka waxaa lagu kala saaraa cinwaan sidan: "# Cinwaanka maansada" ama xariiq "***". Haddii cinwaan aan la bixin, faylka oo dhan waa hal maanso. Waxaa lagu keydiyaa kaliya device-kaaga.' });
+    const btn = h('button', { class: 'btn primary', style: 'width:100%', on: { click: async () => {
+      const author = normLine(au.value || ''); if (!author) { toast('Geli magaca abwaanka.'); return; }
+      btn.disabled = true; btn.textContent = 'Waa la keydinayaa…';
+      try {
+        const srcs = []; for (const f of Array.from(fi.files || [])) { if (f.size > 5 * 1024 * 1024) { toast(f.name + ' aad buu u weyn yahay'); continue; } srcs.push([await f.text(), f.name.replace(/\.[^.]+$/, '')]); }
+        if (ta.value.trim()) srcs.push([ta.value, 'Maanso']);
+        let all = []; srcs.forEach(([t, fb]) => all = all.concat(parsePoems(t, fb)));
+        if (!all.length) { toast('Maanso lama helin (ugu yaraan 2 sadar).'); return; }
+        const have = (await DB.all('poems')).filter(p => p.imp && p.author === author); let seq = have.reduce((m, p) => Math.max(m, p.seq || 0), 0);
+        for (const p of all) { seq++; await DB.put('poems', { id: 'imp_' + uid(), imp: true, author, seq, no: author.slice(0, 1).toUpperCase() + seq, title: p.title, lines: p.lines, added: Date.now() }); }
+        toast(all.length + ' maanso waa la keydiyay'); ta.value = ''; fi.value = '';
+        await loadKale(); ST2.tab = 'K'; ST2.author = author; swLabels(); draw();
+      } catch (e) { toast('Khalad: ' + (e && e.message || e), 5000); } finally { btn.disabled = false; btn.textContent = 'Keydi maansooyinka'; }
+    } } }, 'Keydi maansooyinka');
+    det.appendChild(au); det.appendChild(fi); det.appendChild(ta); det.appendChild(msg); det.appendChild(btn);
+    return det;
+  }
   const hl = (t, q) => { const i = nrm(t).indexOf(q); if (i < 0 || nrm(t).length !== t.length) return [t]; return [t.slice(0, i), h('mark', { text: t.slice(i, i + q.length) }), t.slice(i + q.length)]; };
   const openPoem = (idx, at) => { ST2.open = idx; ST2.at = at == null ? null : at; ST2.shown = Math.max(60, (at || 0) + 30); ST2.openLine = null; draw(); window.scrollTo(0, 0); };
   function drawList() {
     const L = list(), q = nrm(ST2.q.trim());
+    if (ST2.tab === 'K') body.appendChild(importPanel());
     if (!L.length) { body.appendChild(h('div', { class: 'card' }, h('p', { text: 'Weli maansooyin kale lama soo gelin.' }))); return; }
     const ps = L.map((p, i) => [p, i]).filter(([p]) => !q || nrm(p.no + ' ' + p.title).includes(q));
     if (q) body.appendChild(h('p', { class: 'chip mute', text: ps.length + ' maanso' }));
-    ps.forEach(([p, i]) => body.appendChild(h('button', { class: 'pcard', on: { click: () => openPoem(i) } }, h('span', { class: 'pn', text: p.no }), h('span', { class: 'pt' }, h('b', { text: p.title }), h('small', { text: p.lines.length + ' sadar' + (p.g ? ' · ' + p.g + ' ' + p.p + '%' : '') })))));
+    ps.forEach(([p, i]) => body.appendChild(h('button', { class: 'pcard', on: { click: () => openPoem(i) } }, h('span', { class: 'pn', text: p.no }), h('span', { class: 'pt' }, h('b', { text: p.title }), h('small', { text: (p.author ? p.author + ' · ' : '') + p.lines.length + ' sadar' + (p.g ? ' · ' + p.g + ' ' + p.p + '%' : '') })))));
     if (q.length >= 2) {
       const hits = []; L.forEach((p, i) => p.lines.forEach((t, k) => { if (hits.length < 60 && nrm(t).includes(q)) hits.push([p, i, k, t]); }));
       body.appendChild(h('h3', { text: 'Sadarro: ' + hits.length + (hits.length >= 60 ? '+' : '') }));
@@ -3120,6 +3161,7 @@ async function pageDiwaan() {
     body.appendChild(h('div', { class: 'row aback' }, h('button', { class: 'btn sm', on: { click: () => { ST2.open = null; draw(); } } }, '← Diiwaanka'), h('b', { text: p.no + ' ' + p.title })));
     if (p.g) body.appendChild(godBanner(p.g, p.p / 100, 'Godka guud ee maansada — xisaabta matoorka (Gaarriye + xeerarka kale). ' + p.lines.length + ' sadar.', p.p >= 90 ? 'ok' : 'warn'));
     body.appendChild(h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm primary', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('note'); } } }, 'Ku fur Note Live')));
+    if (p.imp) { let armed = false; const del = h('button', { class: 'btn sm', style: 'margin-left:8px', on: { click: async () => { if (!armed) { armed = true; del.textContent = 'Mar kale taabo si aad u tirtirto'; setTimeout(() => { armed = false; del.textContent = 'Tirtir'; }, 3000); return; } try { await DB.del('poems', p.id); } catch (e) { } await loadKale(); ST2.open = null; swLabels(); draw(); } } }, 'Tirtir'); body.lastChild.appendChild(del); }
     const box = h('div', { class: 'card' }); body.appendChild(box);
     const shown = Math.min(ST2.shown || 60, p.lines.length);
     let openK = ST2.openLine;
@@ -3138,7 +3180,8 @@ async function pageDiwaan() {
     if (ST2.open != null) drawReader(); else drawList();
     if (ST2.open != null && ST2.at != null) { const el = body.querySelector('.rl.hl'); if (el) el.scrollIntoView({ block: 'center' }); }
   }
-  const sw = h('div', { class: 'dsw' }, [['G', 'Gaarriye (' + DIWAAN.length + ')'], ['K', 'Kale (' + DIWAAN_KALE.length + ')']].map(([id, l]) => h('button', { 'aria-pressed': ST2.tab === id ? 'true' : 'false', on: { click: e => { ST2.tab = id; ST2.open = null; sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false')); draw(); } }, text: l })));
+  const swLabels = () => { const bs = sw.querySelectorAll('button'); if (bs[1]) bs[1].textContent = 'Kale (' + KALE.length + ')'; };
+  const sw = h('div', { class: 'dsw' }, [['G', 'Gaarriye (' + DIWAAN.length + ')'], ['K', 'Kale (' + KALE.length + ')']].map(([id, l]) => h('button', { 'aria-pressed': ST2.tab === id ? 'true' : 'false', on: { click: e => { ST2.tab = id; ST2.open = null; sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false')); draw(); } }, text: l })));
   const q = h('input', { type: 'search', placeholder: 'Raadi cinwaan, lambar ama erey sadar ka mid ah…', 'aria-label': 'Raadi', value: ST2.q, on: { input: e => { ST2.q = e.target.value; ST2.open = null; draw(); } } });
   root.appendChild(sw); root.appendChild(q); root.appendChild(body); draw();
   return root;
