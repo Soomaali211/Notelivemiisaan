@@ -16,9 +16,9 @@
   --sans:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 :root[data-theme="dark"]{
-  --bg1:#0d141b;--bg2:#101c22;--ink:#e6edf3;--ink2:#a9b8c6;--mute:#7d8d9b;
-  --card:rgba(30,42,52,.55);--card-b:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);
-  --accent:#38c4bb;--accent2:#e5a93c;--accent-ink:#06201f;
+  --bg1:#011818;--bg2:#011818;--ink:#E5F1ED;--ink2:#BCD3CB;--mute:#8FB0A4;
+  --card:rgba(1,58,47,.92);--card-b:rgba(4,93,72,.45);--line:#2D5A4E;
+  --accent:#069B75;--accent2:#D49B26;--accent-ink:#011818;
   --ok:#4cc38a;--warn:#e5a93c;--bad:#ff7b72;--info:#6fa8f0;--viol:#a592f0;
   --c-xag:#38c4bb;--c-q:#e5a93c;--c-far:#8795a3;--c-amb:#a592f0;--c-s:#6fa8f0;
   --shadow:8px 8px 22px rgba(0,0,0,.45),-4px -4px 14px rgba(255,255,255,.03);
@@ -102,7 +102,7 @@ details summary{cursor:pointer;font-weight:600}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .side{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-105%);transition:transform .2s;height:100vh;z-index:39;padding-top:66px}
-  body.menu-open #asw{display:none!important}
+  body.menu-open #asw,body.menu-open #nsw{display:none!important}
   body.menu-open .nlfab{display:none!important}
   .side.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.35)}
   .menu-btn{display:inline-flex}
@@ -192,8 +192,8 @@ details summary{cursor:pointer;font-weight:600}
 .grid>*{min-width:0}
 .ibt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 120px}
 .more{background:var(--bg2,#fff)!important}
-:root[data-theme=dark] .more{background:#1d2933!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{background:#1d2933!important}}
+:root[data-theme=dark] .more{background:#013A2F!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{background:#013A2F!important}}
 @media (max-width:860px){.chip{white-space:normal;max-width:100%}.cmp{overflow-x:auto;max-width:100%}.cmp .row{flex-wrap:nowrap}}
 
 /* ===== Note (live) ===== */
@@ -216,10 +216,14 @@ details summary{cursor:pointer;font-weight:600}
 .brand b,.top h1,.card h2{letter-spacing:.01em}
 .side{background:rgba(241,228,204,.94);border-right-color:rgba(117,69,47,.18)}
 .nav button[aria-current="page"]{background:rgba(193,138,77,.18);color:#3B281F;box-shadow:inset 3px 0 #75452F}
+:root[data-theme=dark] .side{background:#011818;border-right-color:#2D5A4E}
+:root[data-theme=dark] .nav button[aria-current="page"]{background:#045D48;color:#E5F1ED;box-shadow:inset 3px 0 #D49B26}
+:root[data-theme=dark] .brand .logo{background:linear-gradient(145deg,#045D48,#069B75);color:#E5F1ED}
 .nwrap{height:calc(100dvh - 190px);min-height:500px;gap:8px}
 .ncard{flex:1 1 auto;min-height:250px}
 .nbox{min-height:220px}
 .ngut{flex-basis:150px;background:rgba(193,138,77,.07)}
+:root[data-theme=dark] .ngut{background:rgba(4,93,72,.25)}
 .gl{height:28px;gap:5px}
 .gl .chip{font-size:.65rem;line-height:1.45}
 .ntext{font-family:var(--serif);font-size:1.08rem;line-height:28px;padding:8px 12px;tab-size:4}
@@ -314,7 +318,11 @@ details summary{cursor:pointer;font-weight:600}
     border-radius:13px;
   }
   .nwrap.v2 .nfix h3,.nwrap.v2 .nbar h3{font-size:.82rem}
-  .nwrap.v2 .nfix .poemline{font-size:.82rem;line-height:1.35}\n  .nwrap.v2 .nfix .gch{margin:2px 0 5px;padding:5px}\n  .nwrap.v2 .nfix .gfigwrap{margin:3px 0 5px}\n  .nwrap.v2 .nfix .gfig{padding:15px 4px 5px}\n  .nwrap.v2 .nfix .gscan{font-size:.62rem;overflow-wrap:anywhere}
+  .nwrap.v2 .nfix .poemline{font-size:.82rem;line-height:1.35}
+  .nwrap.v2 .nfix .gch{margin:2px 0 5px;padding:5px}
+  .nwrap.v2 .nfix .gfigwrap{margin:3px 0 5px}
+  .nwrap.v2 .nfix .gfig{padding:15px 4px 5px}
+  .nwrap.v2 .nfix .gscan{font-size:.62rem;overflow-wrap:anywhere}
   .nwrap.v2 .nfix .nmsg{font-size:.72rem;padding:5px 6px;margin:4px 0}
   .nwrap.v2 .nfix .mono{font-size:.68rem;overflow-wrap:anywhere}
   .nwrap.v2 .nbar svg{width:100%;height:92px;max-height:92px}
@@ -573,6 +581,7 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 .ftabs button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--ink2);font:600 .82rem var(--sans);padding:9px 6px;border-radius:10px;white-space:nowrap;cursor:pointer;text-align:center}
 .ftabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
 .ftabs .nlb{flex:1 1 0;background:#6b3f2a;color:#fff;margin-right:4px}
+:root[data-theme=dark] .ftabs .nlb{background:#045D48;color:#E5F1ED}
 .nsc{position:sticky;top:160px;z-index:30;background:var(--bg1,var(--bg))!important;padding:6px 10px!important;margin-bottom:10px}.nsc .nsl{margin:2px 0 0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:860px){.ftabs{top:98px}.ftabs button{font-size:.7rem;padding:9px 2px}.nsc{top:150px}}
 </style></head><body>
@@ -2409,7 +2418,7 @@ async function pageAnalyze() {
   const swMode = () => swSt.C ? 'C' : swSt.G && swSt.T2 ? 'all' : swSt.G ? 'G' : swSt.T2 ? 'other' : 'none';
   const swEl = (key, lsKey, label) => { const inp = h('input', { type: 'checkbox', role: 'switch', 'aria-label': label }); swIn[key] = inp; inp.checked = swSt[key]; inp.addEventListener('change', async () => { swSt[key] = inp.checked; LS.set(lsKey, inp.checked); excl(key); const md = swMode(); if (md === 'none') { toast('Dooro ugu yaraan hal ilo.'); return; } E.setSourceMode(md); if (ST.text && ST.text.trim() && ST.result) { await doAnalyze(); renderResult(out); } }); return h('label', { class: 'sw' }, inp, h('span', { class: 'trk' }), h('span', null, h('b', { text: label }))); };
   const swBar = h('div', { class: 'card nsw', id: 'asw' }, swEl('G', 'swG', 'Gaarriye'), swEl('T2', 'swT2', 'Xeerarka kale'), swEl('C', 'swC', 'Carraale'));
-  root.appendChild(h('div', { class: 'row aback' }, h('b', { text: ST.title || 'Falanqayn buuxda' })));
+  if (ST.title) root.appendChild(h('div', { class: 'row aback' }, h('b', { text: ST.title })));
   root.appendChild(swBar);
   root.appendChild(inputCard); root.appendChild(bar);
   root.appendChild(out);
