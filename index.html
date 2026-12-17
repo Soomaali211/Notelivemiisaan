@@ -579,11 +579,13 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 
 .ftabs{display:flex!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;position:sticky;top:104px;z-index:35;background:var(--bg1,var(--bg));padding:5px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
 .ftabs button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--ink2);font:600 .82rem var(--sans);padding:9px 6px;border-radius:10px;white-space:nowrap;cursor:pointer;text-align:center}
-.ftabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
-.ftabs .nlb{flex:1 1 0;background:#6b3f2a;color:#fff;margin-right:4px}
-:root[data-theme=dark] .ftabs .nlb{background:#045D48;color:#E5F1ED}
+.ftabs button{min-height:44px;flex:1 0 auto;padding:0 12px}
+.ftabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-weight:700}
+.ftabs button[aria-selected=false]:hover{background:var(--card-b)}
+.ftabs .nlb{flex:0 0 44px;width:44px;padding:0;display:grid;place-items:center;background:var(--card-b);color:var(--ink);margin-right:4px}
+.ftabs .nlb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nsc{position:sticky;top:160px;z-index:30;background:var(--bg1,var(--bg))!important;padding:6px 10px!important;margin-bottom:10px}.nsc .nsl{margin:2px 0 0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:860px){.ftabs{top:98px}.ftabs button{font-size:.7rem;padding:9px 2px}.nsc{top:150px}}
+@media(max-width:860px){.ftabs{top:98px}.ftabs button{font-size:.78rem;padding:0 8px}.ftabs .nlb{padding:0}.nsc{top:150px}}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
@@ -1972,7 +1974,7 @@ function exampleLine(sp) {
   } finally { E.setSourceMode(prevMode); }
   EXCACHE.set(sp, res); return res;
 }
-function figDOM(f, m, txt) {
+function figDOM(f, m, txt, lean) {
   const sp = f.spec, hit = f.hit;
   const ttl = sp.no ? 'Tusaha ' + sp.no + (sp.sub ? ' ' + sp.sub : '') + 'aad — ' + sp.nameSo : sp.nameSo;
   const row = h('div', { class: 'gfig' }, sp.els.map((e, i) => {
@@ -1980,14 +1982,14 @@ function figDOM(f, m, txt) {
     return h('div', { class: 'gcell' }, mark ? h('div', { class: 'gmark', text: mark[1] }) : null, figEl(e, hit ? hit[i] : -1, !!hit));
   }));
   return h('div', { class: 'gfigwrap' },
-    h('div', { class: 'row' }, h('strong', { text: ttl }), sp.pg ? h('span', { class: 'chip mute', text: 'b.' + sp.pg }) : null, sp.generated ? h('span', { class: 'chip warn', text: 'jaantus la soo saaray — buugga kuma jiro' }) : null, sp.god ? h('span', { class: 'chip info', text: 'God xeerarka kale — ma aha Gaarriye (Heer C)' }) : null, (sp.hagar || sp.hagarLeft) ? h('span', { class: 'chip warn', text: sp.hagar ? 'Jaantuska Hagarlaawe — la soo saaray diiwaanka (Heer C)' : 'sanduuqa bidix: Jaantuska Hagarlaawe' }) : null),
+    lean ? null : h('div', { class: 'row' }, h('strong', { text: ttl }), sp.pg ? h('span', { class: 'chip mute', text: 'b.' + sp.pg }) : null, sp.generated ? h('span', { class: 'chip warn', text: 'jaantus la soo saaray — buugga kuma jiro' }) : null, sp.god ? h('span', { class: 'chip info', text: 'God xeerarka kale — ma aha Gaarriye (Heer C)' }) : null, (sp.hagar || sp.hagarLeft) ? h('span', { class: 'chip warn', text: sp.hagar ? 'Jaantuska Hagarlaawe — la soo saaray diiwaanka (Heer C)' : 'sanduuqa bidix: Jaantuska Hagarlaawe' }) : null),
     row,
     (() => { if (txt) return h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), txt.trim()); if (hit) return null; if (FIXED_EX[sp.no]) return h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan (tusaale): ' }), FIXED_EX[sp.no].map((t, i) => h('div', { text: (i + 1) + '. ' + t }))); const ex = exampleLine(sp); return ex ? h('div', { class: 'gex' }, h('b', { text: 'Sadar waafaqsan: ' }), ex.t, h('span', { class: 'gexp', text: ' — ' + ex.p })) : h('div', { class: 'gex mute' }, 'Sadar waafaqsan: lama helin diiwaanka.'); })(),
     m ? h('div', { class: 'gscan mono', text: scanStr(m) }) : null,
     m && !hit ? h('p', { class: 'chip bad', text: 'Sadarkan ma gasho safaf kasta oo tusahan ah — waxaa laga yaabaa in Cali Ileeye / matoorku oggolyihiin qaab buugga Gaarriye ka maqan; eeg sharaxaadda.' }) : null,
-    sp.fix ? h('p', { class: 'gnote', text: 'Ogeysiis: ' + sp.fix }) : null,
-    sp.god ? h('p', { class: 'gnote', text: 'God ahaan waa mid ka mid ah xeerarka kale (Carraale / Dirkii / Johnson); jaantuska waa la soo saaray, kama gaarriyeedna.' }) : null,
-    sp.hagar ? h('p', { class: 'gnote', text: '×n = tirada sadarrada diiwaanka Hagarlaawe ee safkan ku jira · safka xariiqda dhibcaha leh = Tusayaasha buugga Mahadho kuma jiro. Hagarlaawe waa jaantus magac ahaan — kama dhisna maansada Hagarlaawe.' }) : null);
+    sp.fix && !lean ? h('p', { class: 'gnote', text: 'Ogeysiis: ' + sp.fix }) : null,
+    sp.god && !lean ? h('p', { class: 'gnote', text: 'God ahaan waa mid ka mid ah xeerarka kale (Carraale / Dirkii / Johnson); jaantuska waa la soo saaray, kama gaarriyeedna.' }) : null,
+    sp.hagar && !lean ? h('p', { class: 'gnote', text: '×n = tirada sadarrada diiwaanka Hagarlaawe ee safkan ku jira · safka xariiqda dhibcaha leh = Tusayaasha buugga Mahadho kuma jiro. Hagarlaawe waa jaantus magac ahaan — kama dhisna maansada Hagarlaawe.' }) : null);
 }
 
 /* ===== JAANTUSYADA CARRAALE (kaliya marka habka = Carraale) — a = alan, d = shaqal-dheere, M = a+d ===== */
@@ -2139,13 +2141,11 @@ function gaarriyeChart(m, txt) {
 }
 function chartGallery() {
   const C = SPE.CHARTS; const ids = Object.keys(C).filter(i => !C[i].hagar && !C[i].god), hid = Object.keys(C).filter(i => C[i].hagar), gid = Object.keys(C).filter(i => C[i].god);
-  return h('div', null, ids.map(id => figDOM({ spec: C[id], hit: null }, null)),
+  return h('div', null, ids.map(id => figDOM({ spec: C[id], hit: null }, null, undefined, true)),
     h('h3', { text: 'Jaantuska Hagarlaawe' }),
-    h('p', { class: 'chip mute', text: 'Jaantusyo la soo saaray diiwaanka Hagarlaawe (Gaarriye 2007): sadarro godka waafaqsan oo Tusayaasha buugga ku jirin. Heer C — tusaale-ku-salaysan.' }),
-    hid.map(id => figDOM({ spec: C[id], hit: null }, null)),
+    hid.map(id => figDOM({ spec: C[id], hit: null }, null, undefined, true)),
     h('h3', { text: 'Jaantusyada godadka xeerarka kale (Hagarlaawe iyo Sabaale)' }),
-    h('p', { class: 'chip mute', text: 'La soo saaray maansooyinka Hagarlaawe (3.5) iyo Wiil Gaabsi (4.14). Ma aha xeerka Gaarriye.' }),
-    gid.map(id => figDOM({ spec: C[id], hit: null }, null)));
+    gid.map(id => figDOM({ spec: C[id], hit: null }, null, undefined, true)));
 }
 function legend() {
   const li = (c, t) => h('span', null, h('i', { style: 'background:' + c }), t);
@@ -2496,11 +2496,11 @@ function renderResult(host) {
 const TAB4 = () => [['lines', 'Sadarro'], ['two', 'Isbarbardhig'], ['jaan', 'Jaantus'], ['allit', 'Xarafraac']];
 function tabBar(host, cls, style) {
   if (!['lines', 'two', 'jaan', 'allit', 'rep', 'aiTab'].includes(ST.tab)) ST.tab = 'lines';
-  return h('div', { class: cls + ' ftabs', role: 'tablist', style: style || '' }, h('button', { class: 'nlb', type: 'button', 'aria-label': 'Ku laabo Note Live', on: { click: () => go('note') } }, '← Note Live'), TAB4().map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); if (cls === 'mseg') window.scrollTo(0, 0); } }, text: l })));
+  return h('div', { class: cls + ' ftabs', role: 'tablist', style: style || '' }, h('button', { class: 'nlb', type: 'button', role: 'button', title: 'Ku laabo Note Live', 'aria-label': 'Ku laabo Note Live', on: { click: () => go('note') } }, sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: 'M15 5l-7 7 7 7' }))), TAB4().map(([id, l]) => h('button', { role: 'tab', 'aria-selected': ST.tab === id ? 'true' : 'false', on: { click: () => { ST.tab = id; renderResult(host); if (cls === 'mseg') window.scrollTo(0, 0); setTimeout(() => { const t = document.querySelector('.ftabs [aria-selected=true]'); if (t && t.scrollIntoView) t.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 0); } }, text: l })));
 }
 
 function renderTab(body, host) {
-  if (ST.tab === 'lines') tabLines(body, host); else if (ST.tab === 'jaan') { tabGChart(body); if (!isCar()) { const b2 = h('div'); const o = ST.tab; ST.tab = 'tus'; try { renderTab(b2, host); } finally { ST.tab = o; } body.appendChild(b2); } } else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'two') tabTwo(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha Gaarriye (Mahadho) — dhammaan' }), h('p', { class: 'note info', text: 'Sanduuq kasta waa liis xulasho: sadar kasta wuxuu mid ka dooranayaa sanduuq kasta; isku-xidhaha (1) waa xundhurta. Tusayaasha 15–16 waa sawirro yaryar oo buugga ku jira (looma koobiyeynin); 17 waa tusaha ereyada xidhbeeg/xidhbesoore.' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
+  if (ST.tab === 'lines') tabLines(body, host); else if (ST.tab === 'jaan') { tabGChart(body); if (!isCar()) { const b2 = h('div'); const o = ST.tab; ST.tab = 'tus'; try { renderTab(b2, host); } finally { ST.tab = o; } body.appendChild(b2); } } else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'two') tabTwo(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
 }
 const isMobile = () => window.matchMedia('(max-width:860px)').matches;
 
