@@ -2577,6 +2577,27 @@ function vowelBoxes(text) {
 function markSel(no) {
   document.querySelectorAll('[data-ln]').forEach(el => { const on = String(el.getAttribute('data-ln')) === String(no); el.classList.toggle('sel', on); if (on && el.classList.contains('ncirc')) { const p = el.parentNode; if (p && p.scrollTo) p.scrollTo({ left: el.offsetLeft - p.clientWidth / 2 + 17, behavior: 'smooth' }); } });
 }
+const SRX = new Map();
+/* Tusaale: sadar isla tusaha IYO isla safka (hit) ku dhacaya sadarka la taabtay */
+function sameRowExample(figs, mineText) {
+  const mine = mineText.trim().toLowerCase(); const prev = E.getSourceMode(); let out = null;
+  const ok = (txt, sp, hitKey) => { if (txt.trim().toLowerCase() === mine) return false; const r = E.analyzeLine(txt); return r.matches.some(m => !m.car && E.chartFor(m).figs.some(f => f.spec === sp && f.hit && JSON.stringify(f.hit) === hitKey)); };
+  try {
+    E.setSourceMode('all');
+    for (const f of figs) {
+      const sp = f.spec, key = JSON.stringify(f.hit), ck = (sp.no || sp.nameSo) + '|' + key;
+      let cands = SRX.get(ck);
+      if (cands === undefined) {
+        cands = [];
+        (FIXED_EX[sp.no] || []).forEach(x => { if (ok(x, sp, key)) cands.push(x.trim()); });
+        if (!cands.length) outer: for (const p of (window.SPE_DIWAAN || [])) for (const x of p.lines) { if (ok(x, sp, key)) { cands.push(x.trim()); break outer; } }
+        SRX.set(ck, cands);
+      }
+      const c = cands.find(x => x.toLowerCase() !== mine); if (c) { out = c; break; }
+    }
+  } finally { E.setSourceMode(prev); }
+  return out;
+}
 function openLineSheet(no) {
   const R = ST.result; const l = R && R.lines.find(x => x.no === no); if (!l || l.empty) return;
   ST.sel = no; markSel(no);
@@ -2601,8 +2622,7 @@ function openLineSheet(no) {
   const exBox = h('div', { class: 'lsex' }); sheet.appendChild(exBox);
   setTimeout(() => {
     if (!QM_SHEET || ST.sel !== no) return;
-    let t = null; const mine = l.text.trim().toLowerCase();
-    for (const f of figs) { const sp = f.spec; const fx = FIXED_EX[sp.no]; if (fx) t = fx.find(x => x.trim().toLowerCase() !== mine); else { const e = exampleLine(sp); if (e && e.t.toLowerCase() !== mine) t = e.t; } if (t) break; }
+    const t = sameRowExample(figs, l.text);
     if (!t) return;
     exBox.appendChild(h('h3', { text: 'Tusaale' })); { const vt = vowelBoxes(t); exBox.appendChild(vt); vt.style.fontSize = '16px'; const fit = () => { let f = 16; while (vt.scrollWidth > vt.clientWidth + 1 && f > 11) { f -= .5; vt.style.fontSize = f + 'px'; } }; requestAnimationFrame(fit); }
     exBox.appendChild(h('p', { class: 'vleg' }, h('span', { class: 'vs' }, h('i', { class: 'vb', text: 'a' })), ' gaaban ', h('span', { class: 'vl' }, h('i', { class: 'vb', text: 'a' }), h('i', { class: 'vb', text: 'a' })), ' dheer'));
