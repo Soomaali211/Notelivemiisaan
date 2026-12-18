@@ -605,9 +605,9 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 :root{--vc-c:var(--ink2);--vs-c:#B7791F;--vl-c:#C0392B;--sh-h:var(--ink)}
 :root[data-theme=dark]{--vc-c:#FFFFFF;--vs-c:#F2C14E;--vl-c:#FF9A9A;--sh-h:#FFFFFF}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--vc-c:#FFFFFF;--vs-c:#F2C14E;--vl-c:#FF9A9A;--sh-h:#FFFFFF}}
-.vtxt{display:flex;flex-wrap:wrap;gap:12px 14px;line-height:1}.vw{display:inline-flex;align-items:center;gap:3px}
-.vc,.vs,.vl{display:inline-flex}.vp{color:var(--mute);font-size:1.1rem;padding:0 1px;align-self:flex-end}
-.vb{font:600 1.05rem var(--serif);font-style:normal;display:inline-grid;place-items:center;min-width:1.65em;height:2em;border:1.6px solid;border-radius:6px;line-height:1;padding:0 3px}
+.vtxt{display:flex;flex-wrap:nowrap;gap:0 .7em;line-height:1;overflow-x:auto;white-space:nowrap;padding-bottom:2px}.vtxt>*{flex:none}.vw{display:inline-flex;align-items:center;gap:3px}
+.vc,.vs,.vl{display:inline-flex}.vp{color:var(--mute);font-size:1em;padding:0 1px;align-self:flex-end}
+.vb{font:600 1em var(--serif);font-style:normal;display:inline-grid;place-items:center;min-width:1.65em;height:2em;border:1.6px solid;border-radius:6px;line-height:1;padding:0 3px}
 .vc .vb{color:var(--vc-c);border-color:color-mix(in srgb,var(--vc-c) 45%,transparent)}
 .vs .vb{color:var(--vs-c);border-color:var(--vs-c);background:color-mix(in srgb,var(--vs-c) 16%,transparent)}
 .vl .vb{color:var(--vl-c);border-color:var(--vl-c);background:color-mix(in srgb,var(--vl-c) 16%,transparent)}
@@ -2604,7 +2604,7 @@ function openLineSheet(no) {
     let t = null; const mine = l.text.trim().toLowerCase();
     for (const f of figs) { const sp = f.spec; const fx = FIXED_EX[sp.no]; if (fx) t = fx.find(x => x.trim().toLowerCase() !== mine); else { const e = exampleLine(sp); if (e && e.t.toLowerCase() !== mine) t = e.t; } if (t) break; }
     if (!t) return;
-    exBox.appendChild(h('h3', { text: 'Tusaale' })); exBox.appendChild(vowelBoxes(t));
+    exBox.appendChild(h('h3', { text: 'Tusaale' })); { const vt = vowelBoxes(t); exBox.appendChild(vt); vt.style.fontSize = '16px'; const fit = () => { let f = 16; while (vt.scrollWidth > vt.clientWidth + 1 && f > 11) { f -= .5; vt.style.fontSize = f + 'px'; } }; requestAnimationFrame(fit); }
     exBox.appendChild(h('p', { class: 'vleg' }, h('span', { class: 'vs' }, h('i', { class: 'vb', text: 'a' })), ' gaaban ', h('span', { class: 'vl' }, h('i', { class: 'vb', text: 'a' }), h('i', { class: 'vb', text: 'a' })), ' dheer'));
   }, 30);
 }
