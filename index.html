@@ -586,6 +586,25 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 .ftabs .nlb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nsc{position:sticky;top:160px;z-index:30;background:var(--bg1,var(--bg))!important;padding:6px 10px!important;margin-bottom:10px}.nsc .nsl{margin:2px 0 0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:860px){.ftabs{top:98px}.ftabs button{font-size:.78rem;padding:0 8px}.ftabs .nlb{padding:0}.nsc{top:150px}}
+
+.uwrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:4px 0 2px}.uwrap svg.uch{width:auto;max-width:none;height:178px;margin:0 auto;display:block}
+.ucol{cursor:pointer;outline:none}.ucol .ubar{transition:opacity .15s,filter .15s}.ucol:hover .ubar{filter:brightness(1.12)}
+.ucol.sel .ubar{stroke:var(--ink);stroke-width:2}.ucol.sel .uno{fill:var(--accent);font-weight:800}.ucol:focus-visible .ubar{stroke:var(--accent);stroke-width:2}
+.lwrap{position:relative;display:block}.lwrap .mfl{margin:2px 0 8px}
+.llist{padding:4px 0!important}.lrow{display:grid;grid-template-columns:2.4em 1fr;align-items:baseline;gap:6px;padding:7px 12px;cursor:pointer;line-height:1.4;border:0}
+.lrow:hover,.lrow.sel{background:var(--card-b)}.lrow .ln{color:var(--mute);font:600 .74rem var(--sans);text-align:right;font-variant-numeric:tabular-nums}.lrow .ln.bad{color:var(--bad)}.lrow .lt{font-family:var(--serif);font-size:1rem;overflow-wrap:anywhere}
+.nst{position:sticky;top:164px;height:0;z-index:30;overflow:visible}
+.nst .nstrip{position:absolute;left:0;right:0;top:0;background:var(--bg1,var(--bg));border:1px solid var(--line);border-radius:14px;padding:6px 8px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.nst.on .nstrip{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:860px){.nst{top:152px}}
+.qm-sheet.ls{padding-top:12px}.lshead{display:flex;align-items:center;gap:6px;position:sticky;top:-12px;background:var(--bg2,#14202a);padding:6px 0 8px;z-index:2}
+.lsttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.lsttl small{color:var(--mute);font-size:.72rem}.lsttl b{font:700 1.2rem var(--serif);line-height:1.2}
+.lsb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card-b);color:var(--ink);font-size:1.3rem;cursor:pointer}.lsb:disabled{opacity:.35}
+.lsline{margin:6px 0 10px;font-size:1.15rem}.lsex{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.lsex h3{font-size:.85rem;color:var(--mute);margin:0 0 8px}
+.vtxt{font:1.12rem/2.5 var(--serif);overflow-wrap:anywhere}.vs,.vl{display:inline-flex;vertical-align:middle;margin:0 2px}
+.vb{font-style:normal;display:inline-grid;place-items:center;min-width:1.3em;height:1.6em;border:1.5px solid var(--accent);background:var(--card-b);line-height:1;padding:0 2px}
+.vs .vb{border-radius:5px}.vl .vb:first-child{border-radius:5px 0 0 5px}.vl .vb:last-child{border-radius:0 5px 5px 0;border-left-width:0}
+.vleg{font-size:.74rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
@@ -2162,23 +2181,32 @@ function cells(seq, expected, label) {
 function unitsChart(result, onSelect) {
   if (isCar()) return carUnitsChart(result, onSelect);
   const L = result.lines.filter(l => !l.empty); if (!L.length) return h('div');
-  const maxU = Math.max(...L.map(l => l.unitsMax), 10);
-  const bw = Math.max(6, Math.min(22, Math.floor(640 / L.length))), W = L.length * (bw + 2) + 40, H = 150, base = H - 22;
-  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Garaafka dhererka sadarrada (shaqallada)' });
+  const maxU = Math.max(...L.map(l => l.unitsMax), 10), top = Math.ceil(maxU / 5) * 5;
+  const slot = Math.max(15, Math.min(42, Math.floor(330 / L.length))), bw = Math.round(slot * .66), padL = 30, padR = 14, padT = 18, H = 178, base = H - 24;
+  const W = padL + padR + L.length * slot, ph = base - padT;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Garaafka dhererka sadarrada (shaqallada)', class: 'uch' });
   const dom = result.summary.dominant; const expU = dom ? E.PROFILE_BY_ID[dom].units : null;
-  const color = { consistent: 'var(--c-xag)', farcame: 'var(--info)', 'other-type': 'var(--c-q)', inconsistent: 'var(--bad)', 'matches-other': 'var(--c-s)', 'no-match': 'var(--bad)' };
-  [0, Math.round(maxU / 2), maxU].forEach(t => { const y = base - (t / maxU) * (base - 12); svg.appendChild(sv('line', { x1: 30, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); svg.appendChild(sv('text', { x: 26, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--mute)' }, String(t))); });
+  const color = { consistent: '--c-xag', farcame: '--info', 'other-type': '--c-q', inconsistent: '--bad', 'matches-other': '--c-s', 'no-match': '--bad' };
+  const defs = sv('defs'); svg.appendChild(defs); const seen = {};
+  const gid = st => { const c = color[st] || '--c-far'; if (!seen[c]) { seen[c] = 'ug' + c.replace(/-/g, ''); const g = sv('linearGradient', { id: seen[c], x1: 0, y1: 0, x2: 0, y2: 1 }); g.appendChild(sv('stop', { offset: '0', style: 'stop-color:var(' + c + ')' })); g.appendChild(sv('stop', { offset: '1', style: 'stop-color:var(' + c + ');stop-opacity:.55' })); defs.appendChild(g); } return seen[c]; };
+  const yOf = v => base - (v / top) * ph;
+  for (let t = 0; t <= top; t += 5) { const y = yOf(t); svg.appendChild(sv('line', { x1: padL - 4, x2: W - padR + 6, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': t === 0 ? 1.2 : .6, opacity: t === 0 ? 1 : .55 })); svg.appendChild(sv('text', { x: padL - 8, y: y + 3.5, 'text-anchor': 'end', 'font-size': 9.5, fill: 'var(--mute)' }, String(t))); }
   L.forEach((l, i) => {
-    const x = 34 + i * (bw + 2); const hh = (l.unitsMax / maxU) * (base - 12);
-    const r = sv('rect', { x, y: base - hh, width: bw, height: hh, rx: 2, fill: color[l.status] || 'var(--c-far)', style: 'cursor:pointer', tabindex: 0 });
-    r.appendChild(sv('title', null, 'Sadar ' + l.no + ': ' + l.unitsMin + (l.unitsMax !== l.unitsMin ? '–' + l.unitsMax : '') + ' shaqal'));
-    if (l.unitsMin !== l.unitsMax) r.setAttribute('stroke-dasharray', '3 2'), r.setAttribute('stroke', 'var(--c-amb)');
-    r.addEventListener('click', () => onSelect && onSelect(l)); r.addEventListener('keydown', e => { if (e.key === 'Enter') onSelect && onSelect(l); });
-    svg.appendChild(r);
-    if (L.length <= 40) svg.appendChild(sv('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--mute)' }, String(l.no)));
+    const cx = padL + i * slot + slot / 2, x = cx - bw / 2, hh = Math.max(3, (l.unitsMax / top) * ph);
+    const g = sv('g', { class: 'ucol' + (((window.SPE_APP || {}).ST || {}).sel === l.no ? ' sel' : ''), 'data-ln': l.no, tabindex: 0, role: 'button', 'aria-label': 'Sadar ' + l.no + ': ' + l.unitsMin + (l.unitsMax !== l.unitsMin ? '–' + l.unitsMax : '') + ' shaqal' });
+    g.appendChild(sv('rect', { class: 'uhit', x: cx - slot / 2, y: 0, width: slot, height: H, fill: 'transparent' }));
+    g.appendChild(sv('rect', { class: 'ubar', x, y: base - hh, width: bw, height: hh, rx: Math.min(6, bw / 2.4), fill: 'url(#' + gid(l.status) + ')' }));
+    if (l.unitsMin !== l.unitsMax) g.appendChild(sv('rect', { x, y: base - (l.unitsMin / top) * ph, width: bw, height: Math.max(1, (l.unitsMax - l.unitsMin) / top * ph), rx: 2, fill: 'none', stroke: 'var(--c-amb)', 'stroke-dasharray': '3 2' }));
+    if (slot >= 20) g.appendChild(sv('text', { class: 'uval', x: cx, y: base - hh - 4, 'text-anchor': 'middle', 'font-size': slot >= 28 ? 10.5 : 9, fill: 'var(--ink2)' }, l.unitsMin !== l.unitsMax ? l.unitsMin + '–' + l.unitsMax : String(l.unitsMax)));
+    const lab = (slot >= 20 || L.length <= 40 || i % Math.ceil(24 / slot) === 0);
+    if (lab) g.appendChild(sv('text', { class: 'uno', x: cx, y: H - 7, 'text-anchor': 'middle', 'font-size': slot >= 20 ? 10.5 : 9, fill: 'var(--mute)' }, String(l.no)));
+    g.appendChild(sv('title', null, 'Sadar ' + l.no));
+    const fire = () => onSelect && onSelect(l);
+    g.addEventListener('click', fire); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+    svg.appendChild(g);
   });
-  if (expU) { const y = base - (expU / maxU) * (base - 12); svg.appendChild(sv('line', { x1: 30, x2: W, y1: y, y2: y, stroke: 'var(--accent2)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5 })); svg.appendChild(sv('text', { x: W - 4, y: y - 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--accent2)' }, 'sugan: ' + expU)); }
-  return h('div', { class: 'meter' }, svg);
+  if (expU && expU <= top) { const y = yOf(expU); svg.appendChild(sv('line', { x1: padL - 4, x2: W - padR + 6, y1: y, y2: y, stroke: 'var(--accent2)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5, 'pointer-events': 'none' })); svg.appendChild(sv('text', { x: W - padR + 4, y: y - 4, 'text-anchor': 'end', 'font-size': 9.5, fill: 'var(--accent2)', 'font-weight': 700, 'pointer-events': 'none' }, 'la filayo ' + expU)); }
+  return h('div', { class: 'meter uwrap' }, svg);
 }
 
 /* ---------- jaan text for a profile ---------- */
@@ -2290,14 +2318,14 @@ function reportCSV(result) {
   return rows.join('\n');
 }
 
-window.SPE_UI = { carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
+window.SPE_UI = { exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
 })();
 
 /* ===== APP PART 2: state, pages, tests, boot ===== */
 (function () {
 'use strict';
 const { DB, Data, LS, uid, now, RemoteAdapter } = SPE_DATA; const E = SPE; const K = SPE_KB;
-const { carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
+const { exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
 
 const ST = { page: 'dash', title: '', text: '', poemId: null, projectId: null, result: null, sel: null, tab: 'lines', shown: 150, ai: { mode: LS.get('aiMode', 'local'), key: '', provider: LS.get('aiProvider', 'anthropic'), model: LS.get('aiModel', ''), endpoint: LS.get('aiEndpoint', ''), persist: LS.get('aiPersist', false) }, cfg: Object.assign({ theme: 'auto', fs: 16, farcame: true }, LS.get('cfg', {})) };
 if (ST.ai.persist) ST.ai.key = LS.get('aiKey', '');
@@ -2485,10 +2513,10 @@ function renderResult(host) {
   if (!R.lines.some(x => x.no === ST.sel)) { const f = R.lines.find(x => !x.empty); ST.sel = f ? f.no : null; }
   const sum = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Soo koobid' }), h('div', { class: 'row' }, h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'rep'; renderResult(host); } } }, 'Warbixin'), h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'aiTab'; renderResult(host); } } }, 'AI'))), verdictNode(S),
     h('div', { class: 'row' }, S.ranking.slice(0, 8).map(r => h('span', { class: 'chip ' + (isCar() ? 'info' : r.coverage >= .6 ? 'ok' : 'mute'), title: K.STATUS_LABEL[r.status], text: r.nameSo + ': ' + r.lines + '/' + S.lineCount }))),
-    h('h3', { text: isCar() ? 'Dhererka sadar kasta (M = alan + dheere)' : 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => { ST.sel = l.no; renderResult(host); }),
+    h('h3', { text: isCar() ? 'Dhererka sadar kasta (M = alan + dheere)' : 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => openLineSheet(l.no)),
     unitsLegend(true),
     h('p', { class: 'chip mute', text: R.lines.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' + (S.ambiguousLines ? ' · ' + S.ambiguousLines + ' sadar oo dhafane aan go\'aamin ah leh' : '') }));
-  host.appendChild(tabBar(host, 'tabs', 'margin-top:12px'));
+  host._chart = sum; host.appendChild(tabBar(host, 'tabs', 'margin-top:12px'));
   if (ST.tab === 'lines') host.appendChild(sum);
   const body = h('div'); host.appendChild(body);
   renderTab(body, host);
@@ -2500,7 +2528,7 @@ function tabBar(host, cls, style) {
 }
 
 function renderTab(body, host) {
-  if (ST.tab === 'lines') tabLines(body, host); else if (ST.tab === 'jaan') { tabGChart(body); if (!isCar()) { const b2 = h('div'); const o = ST.tab; ST.tab = 'tus'; try { renderTab(b2, host); } finally { ST.tab = o; } body.appendChild(b2); } } else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'two') tabTwo(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
+  if (ST.tab === 'lines') tabLines(body, host, host._chart); else if (ST.tab === 'jaan') { tabGChart(body); if (!isCar()) { const b2 = h('div'); const o = ST.tab; ST.tab = 'tus'; try { renderTab(b2, host); } finally { ST.tab = o; } body.appendChild(b2); } } else if (ST.tab === 'cmp') tabCompare(body); else if (ST.tab === 'two') tabTwo(body); else if (ST.tab === 'gch') tabGChart(body); else if (ST.tab === 'tus') body.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Tusayaasha' }), chartGallery())); else if (ST.tab === 'allit') tabAllit(body); else if (ST.tab === 'rep') tabReport(body); else tabAI(body);
 }
 const isMobile = () => window.matchMedia('(max-width:860px)').matches;
 
@@ -2513,54 +2541,88 @@ function mobileResult(host) {
   const okLine = l => l.matches.length > 0, farLine = l => l.matches.some(m => m.farcame !== null);
   const gotoLine = no => { ST.sel = no; ST.tab = 'lines'; renderResult(host); };
   if (ST.tab === 'lines') {
-    body.appendChild(h('span', { class: 'chip mute', text: ne.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms' }));
-    const st = (n, l) => h('div', null, h('b', { text: n }), h('span', { text: l }));
-    const bad = ne.filter(l => !okLine(l)).length, far = ne.filter(farLine).length;
-    body.appendChild(h('div', { class: 'mstats' }, st(ne.length, 'Sadar'), st(avg, isCar() ? 'M (celcelis)' : 'Shaqal'), isCar() ? st(ne.length - bad, 'Dhis la helay') : st(bad, 'Khalad'), isCar() ? st(bad, 'Dhis ma jiro') : st(far, 'Farcame')));
-    body.appendChild(h('div', { class: 'card' }, h('h3', { text: isCar() ? 'Dhererka sadar kasta (M = alan + dheere)' : 'Dhererka sadar kasta (shaqal)' }), unitsChart(R, l => gotoLine(l.no)), unitsLegend(false), h('p', { class: 'note', text: 'Taabo bar si aad u aaddo sadarka.' }), h('div', { class: 'row' }, h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'rep'; renderResult(host); } } }, 'Warbixin'), h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'aiTab'; renderResult(host); } } }, 'AI'))));
-    body.appendChild(numStrip(R, no => { ST.sel = no; renderResult(host); }));
-    const F = isCar() ? [['all', 'Dhammaan ' + ne.length], ['ok', 'Dhis la helay ' + ne.filter(okLine).length], ['bad', 'Dhis ma jiro ' + ne.filter(l => !okLine(l)).length]] : [['all', 'Dhammaan ' + ne.length], ['ok', 'Sax ' + ne.filter(okLine).length], ['bad', 'Khalad ' + ne.filter(l => !okLine(l)).length], ['far', 'Farcame ' + ne.filter(farLine).length]];
-    if (!F.some(f => f[0] === ST.mf)) ST.mf = 'all';
-    body.appendChild(h('div', { class: 'mfl' }, F.map(([id, l]) => h('button', { 'aria-pressed': ST.mf === id ? 'true' : 'false', on: { click: () => { ST.mf = id; renderResult(host); } }, text: l }))));
-    const pass = l => ST.mf === 'ok' ? okLine(l) : ST.mf === 'bad' ? !okLine(l) : ST.mf === 'far' ? farLine(l) : true;
-    const list = h('div', { class: 'card' });
-    R.lines.slice(0, ST.shown).forEach(l => {
-      if (l.empty || !pass(l)) return;
-      list.appendChild(h('button', { class: 'lcard' + (ST.sel === l.no ? ' sel' : ''), 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = l.no; renderResult(host); setTimeout(() => { const el = document.querySelector('.lcard.sel'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 300 }); }, 0); } } }, h('b', { text: l.no }), h('span', { class: 'lt', text: l.text.trim() }), h('span', { class: 'row' }, l.matches.slice(0, 2).map(m => h('span', { class: 'chip mute', text: m.nameSo.split(' (')[0] })), statusChip(l.status))));
-      if (ST.sel === l.no) { const insp = h('div', { class: 'card', id: 'insp' }); renderInspector(insp); list.appendChild(insp); }
-    });
-    if (R.lines.length > ST.shown) list.appendChild(h('button', { class: 'btn sm', on: { click: () => { ST.shown += 300; renderResult(host); } } }, 'Tus sadarro kale (' + (R.lines.length - ST.shown) + ')'));
-    body.appendChild(list);
+    const cc = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0', text: isCar() ? 'Dhererka sadar kasta (M)' : 'Dhererka sadar kasta (shaqal)' }), h('span', { class: 'row' }, h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'rep'; renderResult(host); } } }, 'Warbixin'), h('button', { class: 'btn sm', on: { click: () => { ST.tab = 'aiTab'; renderResult(host); } } }, 'AI'))), unitsChart(R, l => openLineSheet(l.no)), unitsLegend(false), h('p', { class: 'chip mute', text: ne.length + ' sadar · ' + R.stanzas + ' qaybood · ' + ST.ms + ' ms · taabo bar ama sadar' }));
+    body.appendChild(cc); host._chart = cc;
+    tabLines(body, host, cc);
   } else {
     body.appendChild(rt(ST.tab));
   }
 }
 
-function tabLines(body, host) {
-  const R = ST.result, S = R.summary; const L = R.lines;
-  const insp = h('div', { class: 'card', id: 'insp' }); renderInspector(insp);
-  const tb = h('table', null, h('tr', null, ['#', 'Sadar', 'Alan', isCar() ? 'M' : 'Shaqal', 'Dheere', isCar() ? 'Xubin' : 'Jaan', 'Xaalad'].map(x => h('th', { text: x }))));
-  L.slice(0, ST.shown).forEach(l => {
-    tb.appendChild(h('tr', { class: 'line' + (ST.sel === l.no ? ' sel' : ''), tabindex: 0, 'aria-label': 'Sadar ' + l.no, on: { click: () => { ST.sel = l.no; tabLinesRefresh(body, host); }, keydown: e => { if (e.key === 'Enter') { ST.sel = l.no; tabLinesRefresh(body, host); } } } },
-      h('td', { text: l.no }), h('td', { class: 'txt', text: l.text.trim() }), h('td', { text: l.alan }), h('td', { text: l.empty ? '—' : (l.unitsMin === l.unitsMax ? l.unitsMin : l.unitsMin + '–' + l.unitsMax) }), h('td', { text: l.longCount }),
-      h('td', null, l.matches.length ? l.matches.map(m => h('span', { class: 'chip ' + (m.farcame !== null ? 'info' : (m.id === S.dominant ? 'ok' : 'mute')), text: m.nameSo.split(' (')[0] + (m.farcame !== null ? ' +f' : '') })) : h('span', { class: 'chip warn', text: l.closest ? '≈ ' + l.closest.nameSo.split(' (')[0] : '—' })),
-      h('td', null, statusChip(l.status))));
-  });
-  const more = L.length > ST.shown ? h('button', { class: 'btn sm', style: 'margin:8px', on: { click: () => { ST.shown += 300; tabLinesRefresh(body, host); } } }, 'Tus sadarro kale (' + (L.length - ST.shown) + ')') : null;
-  const col = !!ST.listCol;
-  const tog = h('button', { class: 'btn sm', title: col ? 'Fur liiska sadarrada' : 'Laabo liiska sadarrada', 'aria-expanded': col ? 'false' : 'true', on: { click: () => { ST.listCol = !ST.listCol; tabLinesRefresh(body, host); } } }, col ? '▶' : '◀ Laabo liiska');
-  const left = h('div', { class: 'card listcard' + (col ? ' col' : '') }, h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, col ? null : h('strong', { text: 'Sadarrada (' + L.length + ')' }), tog), col ? null : h('div', { class: 'scroll' }, tb), col ? null : more);
-  body.appendChild(numStrip(R, no => { ST.sel = no; tabLinesRefresh(body, host); }));
-  body.appendChild(h('div', { class: 'split' + (col ? ' listcol' : '') }, left, insp));
+/* ===== Sadarro: liis isku xiga + circles sticky + bottom sheet ===== */
+function vowelBoxes(text) {
+  const out = h('div', { class: 'vtxt', dir: 'auto' }); const s = text.trim(); let i = 0, buf = '';
+  const flush = () => { if (buf) { out.appendChild(document.createTextNode(buf)); buf = ''; } };
+  while (i < s.length) {
+    const c = s[i], lc = c.toLowerCase();
+    if ('aeiou'.includes(lc)) {
+      flush();
+      if (s[i + 1] && s[i + 1].toLowerCase() === lc) { out.appendChild(h('span', { class: 'vl' }, h('i', { class: 'vb', text: c }), h('i', { class: 'vb', text: s[i + 1] }))); i += 2; }
+      else { out.appendChild(h('span', { class: 'vs' }, h('i', { class: 'vb', text: c }))); i++; }
+    } else { buf += c; i++; }
+  }
+  flush(); return out;
 }
-function numStrip(R, onPick) {
-  const ne = R.lines.filter(l => !l.empty);
-  const strip = h('div', { class: 'nstrip', role: 'tablist', 'aria-label': 'Sadarrada' });
-  ne.slice(0, ST.shown).forEach(l => strip.appendChild(h('button', { type: 'button', role: 'tab', class: 'ncirc' + (ST.sel === l.no ? ' sel' : '') + (l.matches.length ? '' : ' bad'), 'aria-selected': ST.sel === l.no ? 'true' : 'false', 'aria-label': 'Sadar ' + l.no, title: l.text.trim(), on: { click: () => onPick(l.no) }, text: String(l.no) })));
-  setTimeout(() => { const s = strip.querySelector('.sel'); if (s) strip.scrollLeft = Math.max(0, s.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + s.offsetWidth / 2); }, 0);
-  const cur = R.lines.find(x => x.no === ST.sel);
-  return h('div', { class: 'card nsc' }, strip, h('p', { class: 'poemline nsl', text: cur ? cur.no + '. ' + cur.text.trim() : 'Taabo number si aad u aragto sadarka.' }));
+function markSel(no) {
+  document.querySelectorAll('[data-ln]').forEach(el => { const on = String(el.getAttribute('data-ln')) === String(no); el.classList.toggle('sel', on); if (on && el.classList.contains('ncirc')) { const p = el.parentNode; if (p && p.scrollTo) p.scrollTo({ left: el.offsetLeft - p.clientWidth / 2 + 17, behavior: 'smooth' }); } });
 }
+function openLineSheet(no) {
+  const R = ST.result; const l = R && R.lines.find(x => x.no === no); if (!l || l.empty) return;
+  ST.sel = no; markSel(no);
+  const dom = R.summary.dominant, ids = R.lines.filter(x => !x.empty).map(x => x.no), at = ids.indexOf(no);
+  let sheet = QM_SHEET && QM_SHEET.querySelector('.qm-sheet.ls');
+  if (!sheet) {
+    closeQmSheet();
+    const back = h('div', { class: 'qm-back', on: { click: closeQmSheet } });
+    sheet = h('div', { class: 'qm-sheet ls', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Faahfaahinta sadarka' });
+    QM_SHEET = h('div', { class: 'qm-wrap' }, back, sheet); document.body.appendChild(QM_SHEET); document.documentElement.classList.add('qm-lock');
+  }
+  sheet.textContent = ''; sheet.scrollTop = 0;
+  const m0 = l.matches.find(x => x.id === dom) || l.matches[0] || null;
+  const name = m0 ? m0.nameSo.split(' (')[0] : 'Jaan ma dhigmin';
+  const nav = (d, t, lab) => h('button', { class: 'lsb', type: 'button', 'aria-label': lab, disabled: ids[at + d] == null, on: { click: () => openLineSheet(ids[at + d]) } }, t);
+  sheet.appendChild(h('div', { class: 'lshead' }, h('div', { class: 'lsttl' }, h('small', { text: 'Sadar ' + l.no + ' · God' }), h('b', { text: name }), statusChip(l.status)), nav(-1, '‹', 'Sadarka hore'), nav(1, '›', 'Sadarka xiga'), h('button', { class: 'lsb', type: 'button', 'aria-label': 'Xidh', on: { click: closeQmSheet } }, '✕')));
+  sheet.appendChild(h('p', { class: 'poemline lsline', text: l.text.trim() }));
+  if (!m0) { sheet.appendChild(h('p', { class: 'chip bad', text: isCar() ? 'Dhis ma jiro — (alan,dheere) = (' + l.alan + ',' + l.longCount + ')' : 'Isku-xigga: ' + E.seqToStr(l.seq) + (l.closest ? ' · ugu dhow: ' + l.closest.nameSo.split(' (')[0] : '') })); return; }
+  if (l.matches.length > 1) sheet.appendChild(h('div', { class: 'row' }, l.matches.filter(x => x !== m0).map(x => h('span', { class: 'chip mute', text: 'Sidoo kale: ' + x.nameSo.split(' (')[0] }))));
+  if (m0.car) { sheet.appendChild(carChart(m0)); return; }
+  const figs = E.chartFor(m0).figs.filter(f => f.hit);
+  figs.forEach(f => sheet.appendChild(figDOM(f, null, null, true)));
+  const exBox = h('div', { class: 'lsex' }); sheet.appendChild(exBox);
+  setTimeout(() => {
+    if (!QM_SHEET || ST.sel !== no) return;
+    let t = null; const mine = l.text.trim().toLowerCase();
+    for (const f of figs) { const sp = f.spec; const fx = FIXED_EX[sp.no]; if (fx) t = fx.find(x => x.trim().toLowerCase() !== mine); else { const e = exampleLine(sp); if (e && e.t.toLowerCase() !== mine) t = e.t; } if (t) break; }
+    if (!t) return;
+    exBox.appendChild(h('h3', { text: 'Tusaale sadar waafaqsan (appka ka mid ah)' })); exBox.appendChild(vowelBoxes(t));
+    exBox.appendChild(h('p', { class: 'vleg' }, h('span', { class: 'vs' }, h('i', { class: 'vb', text: 'a' })), ' shaqal gaaban = 1 sanduuq   ', h('span', { class: 'vl' }, h('i', { class: 'vb', text: 'a' }), h('i', { class: 'vb', text: 'a' })), ' shaqal dheer = 2 sanduuq'));
+  }, 30);
+}
+let LIO = null;
+function tabLines(body, host, chartEl) {
+  const R = ST.result, ne = R.lines.filter(x => !x.empty);
+  const okLine = l => l.matches.length > 0;
+  const F = isCar() ? [['all', 'Dhammaan ' + ne.length], ['ok', 'Dhis la helay ' + ne.filter(okLine).length], ['bad', 'Dhis ma jiro ' + ne.filter(l => !okLine(l)).length]] : [['all', 'Dhammaan ' + ne.length], ['ok', 'Sax ' + ne.filter(okLine).length], ['bad', 'Khalad ' + ne.filter(l => !okLine(l)).length]];
+  if (!F.some(f => f[0] === ST.mf)) ST.mf = 'all';
+  const pass = l => ST.mf === 'ok' ? okLine(l) : ST.mf === 'bad' ? !okLine(l) : true;
+  const again = () => renderResult(host);
+  const wrap = h('div', { class: 'lwrap' });
+  if (ne.length > 3) wrap.appendChild(h('div', { class: 'mfl' }, F.map(([id, lb]) => h('button', { 'aria-pressed': ST.mf === id ? 'true' : 'false', on: { click: () => { ST.mf = id; again(); } }, text: lb }))));
+  const shown = R.lines.slice(0, ST.shown).filter(l => !l.empty && pass(l));
+  const strip = h('div', { class: 'nst' }, h('div', { class: 'nstrip' }, shown.map(l => h('button', { type: 'button', class: 'ncirc' + (okLine(l) ? '' : ' bad') + (ST.sel === l.no ? ' sel' : ''), 'data-ln': l.no, 'aria-label': 'Sadar ' + l.no, text: String(l.no), on: { click: () => openLineSheet(l.no) } }))));
+  wrap.appendChild(strip);
+  const list = h('div', { class: 'llist card' });
+  shown.forEach(l => list.appendChild(h('div', { class: 'lrow' + (ST.sel === l.no ? ' sel' : ''), 'data-ln': l.no, role: 'button', tabindex: 0, 'aria-label': 'Sadar ' + l.no, on: { click: () => openLineSheet(l.no), keydown: e => { if (e.key === 'Enter') openLineSheet(l.no); } } }, h('span', { class: 'ln' + (okLine(l) ? '' : ' bad'), text: l.no }), h('span', { class: 'lt', text: l.text.trim() }))));
+  wrap.appendChild(list);
+  if (R.lines.length > ST.shown) wrap.appendChild(h('button', { class: 'btn sm', on: { click: () => { ST.shown += 300; again(); } } }, 'Tus sadarro kale (' + (R.lines.length - ST.shown) + ')'));
+  body.appendChild(wrap);
+  if (LIO) { LIO.disconnect(); LIO = null; }
+  if (chartEl && 'IntersectionObserver' in window) {
+    LIO = new IntersectionObserver(es => { const e = es[es.length - 1]; strip.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.bottom < 160); }, { rootMargin: '-150px 0px 0px 0px', threshold: 0 });
+    LIO.observe(chartEl);
+  }
+}
+
 function ubars(seq) {
   const cls = v => v === 'V' ? 'uv' : v === 2 ? 'u2' : 'u1';
   return h('div', null, h('div', { class: 'ub' }, seq.map(v => h('i', { class: cls(v), title: String(v) }))), h('div', { class: 'ubl' }, seq.map(v => h('span', { text: v === 'V' ? '1/2' : String(v) }))));
@@ -2610,55 +2672,6 @@ function tabTwo(body) {
   body.appendChild(h('details', { class: 'card', open: !!ST.twoOpen, on: { toggle: e => { ST.twoOpen = e.target.open; } } },
     h('summary', { style: 'cursor:pointer;font-weight:700', text: 'Isbarbardhig balaadhan — tusaha sadar kasta iyo sadar waafaqsan' }),
     h('div', { class: 't2g', style: 'margin-top:10px' }, big('Sadar A', la), big('Sadar B', lb)), isCar() ? null : legend()));
-}
-function tabLinesRefresh(body, host) { body.textContent = ''; tabLines(body, host); }
-
-function renderInspector(box) {
-  box.textContent = ''; const R = ST.result; const l = R.lines.find(x => x.no === ST.sel); if (!l) { box.appendChild(h('p', { text: 'Dooro sadar.' })); return; }
-  const S = R.summary; const dom = S.dominant;
-  const idxs = R.lines.filter(x => !x.empty).map(x => x.no), at = idxs.indexOf(l.no);
-  const go = d => { const n = idxs[at + d]; if (n != null) { ST.sel = n; renderInspector(box); box.scrollTop = 0; const tr = document.querySelector('tr.line.sel'); if (tr) { tr.classList.remove('sel'); } const rows = document.querySelectorAll('tr.line'); rows.forEach(r => { if (r.getAttribute('aria-label') === 'Sadar ' + n) r.classList.add('sel'); }); } };
-  box.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { text: 'Sadar ' + l.no }), h('span', { class: 'row' }, h('button', { class: 'btn sm', 'aria-label': 'Sadarka hore', disabled: at <= 0, on: { click: () => go(-1) } }, '‹'), h('button', { class: 'btn sm', 'aria-label': 'Sadarka xiga', disabled: at >= idxs.length - 1, on: { click: () => go(1) } }, '›'))));
-  box.appendChild(h('p', { class: 'poemline', text: l.text.trim() }));
-  if (l.empty) { box.appendChild(h('p', { text: 'Shaqal lama helin.' })); return; }
-  const m0 = l.matches.find(x => x.id === dom) || l.matches[0] || null;
-  if (!isCar()) { box.appendChild(h('h3', { text: 'Alan-chart — jaantuska alanka sadarkan' })); box.appendChild(meterSVG(l, m0)); box.appendChild(legend()); }
-  if (l.matches.length) { box.appendChild(h('h3', { text: isCar() ? 'Jaantuska Carraale (sadarkan)' : 'Jaantuska Gaarriye (sadarkan)' })); l.matches.forEach(x => box.appendChild(x.car ? carChart(x) : gaarriyeChart(x, l.text))); }
-  else box.appendChild(h('p', { class: 'chip bad', text: isCar() ? 'Dhis ma jiro — (alan,dheere) = (' + l.alan + ',' + l.longCount + (l.ambiguous ? '–' + (l.longCount + l.vCount) : '') + ')' : 'Jaan ma dhigmin — isku-xigga: ' + E.seqToStr(l.seq) }));
-  const m = l.matches.find(x => x.id === dom) || l.matches[0] || null;
-  box.appendChild(h('h3', { text: 'Sida loo kala saaro jaannada' })); box.appendChild(h('ul', null, (isCar() ? carDistinguish(l) : E.distinguish(l, dom)).map(t => h('li', { text: t }))));
-  box.appendChild(h('h3', { text: 'Tirooyinka' }));
-  box.appendChild(h('dl', { class: 'kv' },
-    h('dt', { text: 'Alan' }), h('dd', { text: String(l.alan) }),
-    h('dt', { text: isCar() ? 'M (alan + dheere)' : 'Shaqal (dherer)' }), h('dd', { text: l.unitsMin === l.unitsMax ? String(l.unitsMin) : l.unitsMin + ' ilaa ' + l.unitsMax + ' (dhafane 1/2)' }),
-    h('dt', { text: 'Shaqal dheere' }), h('dd', { text: String(l.longCount) + (l.ambiguous ? ' (+' + l.vCount + ' aan go\'aamin)' : '') }),
-    h('dt', { text: 'Isku-xigga' }), h('dd', { class: 'mono', text: E.seqToStr(l.seq) }),
-    m ? [h('dt', { text: 'Dheellitir (alan,dheere)' }), h('dd', { text: '(' + m.dheellitir[0] + ',' + m.dheellitir[1] + ')' + (m.id === 'jiifto' ? ' — dhis: 5,4 / 6,3 / 7,2 / 8,1 / 9,0' : '') }), h('dt', { text: 'Habdhac' }), h('dd', { class: 'mono', text: m.notation })] : null,
-    m && m.id === 'gabay' ? [h('dt', { text: 'Hojis / hooris' }), h('dd', { text: 'hojis ' + m.hojis + ' (' + m.hojisN + ' alan, ' + m.hojisLong + ' dheere) · hooris ' + m.hooris + ' (' + m.hoorisN + ' alan, ' + m.hoorisLong + ' dheere) · [Dirkii b.127–128]' })] : null));
-  // words
-  box.appendChild(h('h3', { text: 'Erey-erey iyo alan' }));
-  const wt = h('table', null, h('tr', null, ['Erey', 'Alan (qaybin heuristic)', 'Shaqal', 'Xeer'].map(x => h('th', { text: x }))));
-  l.words.forEach(w => wt.appendChild(h('tr', null, h('td', { text: w.raw + (w.skipped ? ' [lama tirin]' : '') }), h('td', { class: 'mono', text: w.sylls.map(s => s.text + (s.closed ? '•' : '')).join(' – ') }), h('td', { class: 'mono', text: w.nuclei.map(n => n.v === 'V' ? '1/2' : n.v).join(' ') }), h('td', { style: 'font-size:.78rem;color:var(--mute)', text: Array.from(new Set(w.nuclei.map(n => n.rule))).join(', ') }))));
-  box.appendChild(h('div', { class: 'scroll', style: 'max-height:240px' }, wt));
-  box.appendChild(h('p', { class: 'chip mute', text: '• = alan xidhan. Qaybinta alanka waa muuqaal heuristic ah (ma ahan xeer buugga ku qoran).' }));
-  // comparison with expected
-  const ex = isCar() ? null : expectedFor(l, dom);
-  if (ex) {
-    box.appendChild(h('h3', { text: 'Isbarbar-dhig jaanta ' + E.PROFILE_BY_ID[ex.id].nameSo }));
-    box.appendChild(h('div', { class: 'cmp' }, h('span', { text: 'Sadarka' }), cells(l.seq, ex.arr, 'sadar'), h('span', { text: 'Sugan' }), cells(ex.arr, null, 'sugan')));
-    if (!ex.exact) box.appendChild(h('p', { class: 'chip warn', text: 'Sadarku ma jaan-qaadayo; shaqalka kowaad ee ka duwan: #' + (firstDiff(l.seq, ex.arr) + 1) }));
-  }
-  // consistency + errors
-  box.appendChild(h('h3', { text: 'Xaalad iyo khaladaad suurtagal ah' }));
-  box.appendChild(h('div', { class: 'row' }, statusChip(l.status), l.matches.map(x => kbChip(x.status))));
-  const warns = []; l.matches.forEach(x => (x.closedWarn || []).forEach(w => warns.push('Alan gaab oo xidhan ("' + w.syll + '", ereyga ' + w.word + ') xagta ' + w.xag + ' horraadkeeda — Orwin & Gaarriye (Cali Ileeye b.85): laaxin suurtagal ah (aan la xaqiijin buuxda).')));
-  if (l.suppressedFarcame) warns.push(l.suppressedFarcame + ' jaan oo kale ayaa la jaan-qaadi lahaa haddii farcame la isticmaalo — waa la qariyay maadaama jaan toos ah la helay.');
-  if (warns.length) box.appendChild(h('ul', null, warns.map(w => h('li', { text: w }))));
-  box.appendChild(h('h3', { text: 'Sharaxaad' }));
-  box.appendChild(h('ul', null, (isCar() ? carExplain(l) : E.explainLine(l, dom)).map(t => h('li', { text: t }))));
-  const refs = new Set(); l.matches.forEach(x => refs.add(E.srcName(x.src) + ' b.' + x.pages)); if (l.closest) refs.add('Jaannada la barbar-dhigay: ' + E.srcName(E.PROFILE_BY_ID[l.closest.id].src) + ' b.' + E.PROFILE_BY_ID[l.closest.id].pages);
-  refs.add('Tirinta shaqallada: Xabag Barsheed b.21–22, 31–35'); refs.add('Dhafane (y/w): Xabag Barsheed b.33–35');
-  box.appendChild(h('h3', { text: 'Ilaha' })); box.appendChild(h('ul', null, Array.from(refs).map(x => h('li', { text: x }))));
 }
 function firstDiff(a, b) { let i = 0; while (i < a.length && i < b.length && (a[i] === 'V' || a[i] === b[i])) i++; return i; }
 
