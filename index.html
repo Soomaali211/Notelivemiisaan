@@ -601,10 +601,19 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 .lsttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.lsttl small{color:var(--mute);font-size:.72rem}.lsttl b{font:700 1.2rem var(--serif);line-height:1.2}
 .lsb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card-b);color:var(--ink);font-size:1.3rem;cursor:pointer}.lsb:disabled{opacity:.35}
 .lsline{margin:6px 0 10px;font-size:1.15rem}.lsex{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.lsex h3{font-size:.85rem;color:var(--mute);margin:0 0 8px}
-.vtxt{font:1.12rem/2.5 var(--serif);overflow-wrap:anywhere}.vs,.vl{display:inline-flex;vertical-align:middle;margin:0 2px}
-.vb{font-style:normal;display:inline-grid;place-items:center;min-width:1.3em;height:1.6em;border:1.5px solid var(--accent);background:var(--card-b);line-height:1;padding:0 2px}
-.vs .vb{border-radius:5px}.vl .vb:first-child{border-radius:5px 0 0 5px}.vl .vb:last-child{border-radius:0 5px 5px 0;border-left-width:0}
-.vleg{font-size:.74rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+
+:root{--vc-c:var(--ink2);--vs-c:#B7791F;--vl-c:#C0392B;--sh-h:var(--ink)}
+:root[data-theme=dark]{--vc-c:#FFFFFF;--vs-c:#F2C14E;--vl-c:#FF9A9A;--sh-h:#FFFFFF}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--vc-c:#FFFFFF;--vs-c:#F2C14E;--vl-c:#FF9A9A;--sh-h:#FFFFFF}}
+.vtxt{display:flex;flex-wrap:wrap;gap:12px 14px;line-height:1}.vw{display:inline-flex;align-items:center;gap:3px}
+.vc,.vs,.vl{display:inline-flex}.vp{color:var(--mute);font-size:1.1rem;padding:0 1px;align-self:flex-end}
+.vb{font:600 1.05rem var(--serif);font-style:normal;display:inline-grid;place-items:center;min-width:1.65em;height:2em;border:1.6px solid;border-radius:6px;line-height:1;padding:0 3px}
+.vc .vb{color:var(--vc-c);border-color:color-mix(in srgb,var(--vc-c) 45%,transparent)}
+.vs .vb{color:var(--vs-c);border-color:var(--vs-c);background:color-mix(in srgb,var(--vs-c) 16%,transparent)}
+.vl .vb{color:var(--vl-c);border-color:var(--vl-c);background:color-mix(in srgb,var(--vl-c) 16%,transparent)}
+.vl .vb:first-child{border-radius:6px 0 0 6px}.vl .vb:last-child{border-radius:0 6px 6px 0;border-left-width:0}
+.vleg{display:flex;gap:10px;align-items:center;font-size:.74rem;color:var(--mute);margin:12px 0 0}.vleg .vb{height:1.6em;min-width:1.3em;font-size:.85rem}
+.lsttl b,.lsline{color:var(--sh-h)}.lsex h3{color:var(--vs-c)!important}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
@@ -2551,17 +2560,19 @@ function mobileResult(host) {
 
 /* ===== Sadarro: liis isku xiga + circles sticky + bottom sheet ===== */
 function vowelBoxes(text) {
-  const out = h('div', { class: 'vtxt', dir: 'auto' }); const s = text.trim(); let i = 0, buf = '';
-  const flush = () => { if (buf) { out.appendChild(document.createTextNode(buf)); buf = ''; } };
+  const out = h('div', { class: 'vtxt' }); const s = text.trim().replace(/\s+/g, ' ');
+  const isL = c => /\p{L}/u.test(c); let i = 0, w = null;
+  const word = () => { if (!w) { w = h('span', { class: 'vw' }); out.appendChild(w); } return w; };
   while (i < s.length) {
     const c = s[i], lc = c.toLowerCase();
+    if (c === ' ') { w = null; out.appendChild(document.createTextNode(' ')); i++; continue; }
+    if (!isL(c)) { word().appendChild(h('span', { class: 'vp', text: c })); i++; continue; }
     if ('aeiou'.includes(lc)) {
-      flush();
-      if (s[i + 1] && s[i + 1].toLowerCase() === lc) { out.appendChild(h('span', { class: 'vl' }, h('i', { class: 'vb', text: c }), h('i', { class: 'vb', text: s[i + 1] }))); i += 2; }
-      else { out.appendChild(h('span', { class: 'vs' }, h('i', { class: 'vb', text: c }))); i++; }
-    } else { buf += c; i++; }
+      if (s[i + 1] && s[i + 1].toLowerCase() === lc) { word().appendChild(h('span', { class: 'vl' }, h('i', { class: 'vb', text: c }), h('i', { class: 'vb', text: s[i + 1] }))); i += 2; }
+      else { word().appendChild(h('span', { class: 'vs' }, h('i', { class: 'vb', text: c }))); i++; }
+    } else { word().appendChild(h('span', { class: 'vc' }, h('i', { class: 'vb', text: c }))); i++; }
   }
-  flush(); return out;
+  return out;
 }
 function markSel(no) {
   document.querySelectorAll('[data-ln]').forEach(el => { const on = String(el.getAttribute('data-ln')) === String(no); el.classList.toggle('sel', on); if (on && el.classList.contains('ncirc')) { const p = el.parentNode; if (p && p.scrollTo) p.scrollTo({ left: el.offsetLeft - p.clientWidth / 2 + 17, behavior: 'smooth' }); } });
@@ -2584,18 +2595,17 @@ function openLineSheet(no) {
   sheet.appendChild(h('div', { class: 'lshead' }, h('div', { class: 'lsttl' }, h('small', { text: 'Sadar ' + l.no + ' · God' }), h('b', { text: name }), statusChip(l.status)), nav(-1, '‹', 'Sadarka hore'), nav(1, '›', 'Sadarka xiga'), h('button', { class: 'lsb', type: 'button', 'aria-label': 'Xidh', on: { click: closeQmSheet } }, '✕')));
   sheet.appendChild(h('p', { class: 'poemline lsline', text: l.text.trim() }));
   if (!m0) { sheet.appendChild(h('p', { class: 'chip bad', text: isCar() ? 'Dhis ma jiro — (alan,dheere) = (' + l.alan + ',' + l.longCount + ')' : 'Isku-xigga: ' + E.seqToStr(l.seq) + (l.closest ? ' · ugu dhow: ' + l.closest.nameSo.split(' (')[0] : '') })); return; }
-  if (l.matches.length > 1) sheet.appendChild(h('div', { class: 'row' }, l.matches.filter(x => x !== m0).map(x => h('span', { class: 'chip mute', text: 'Sidoo kale: ' + x.nameSo.split(' (')[0] }))));
-  if (m0.car) { sheet.appendChild(carChart(m0)); return; }
+    if (m0.car) { sheet.appendChild(carChart(m0)); return; }
   const figs = E.chartFor(m0).figs.filter(f => f.hit);
-  figs.forEach(f => sheet.appendChild(figDOM(f, null, null, true)));
+  figs.forEach(f => sheet.appendChild(figDOM(f, m0, null, true)));
   const exBox = h('div', { class: 'lsex' }); sheet.appendChild(exBox);
   setTimeout(() => {
     if (!QM_SHEET || ST.sel !== no) return;
     let t = null; const mine = l.text.trim().toLowerCase();
     for (const f of figs) { const sp = f.spec; const fx = FIXED_EX[sp.no]; if (fx) t = fx.find(x => x.trim().toLowerCase() !== mine); else { const e = exampleLine(sp); if (e && e.t.toLowerCase() !== mine) t = e.t; } if (t) break; }
     if (!t) return;
-    exBox.appendChild(h('h3', { text: 'Tusaale sadar waafaqsan (appka ka mid ah)' })); exBox.appendChild(vowelBoxes(t));
-    exBox.appendChild(h('p', { class: 'vleg' }, h('span', { class: 'vs' }, h('i', { class: 'vb', text: 'a' })), ' shaqal gaaban = 1 sanduuq   ', h('span', { class: 'vl' }, h('i', { class: 'vb', text: 'a' }), h('i', { class: 'vb', text: 'a' })), ' shaqal dheer = 2 sanduuq'));
+    exBox.appendChild(h('h3', { text: 'Tusaale' })); exBox.appendChild(vowelBoxes(t));
+    exBox.appendChild(h('p', { class: 'vleg' }, h('span', { class: 'vs' }, h('i', { class: 'vb', text: 'a' })), ' gaaban ', h('span', { class: 'vl' }, h('i', { class: 'vb', text: 'a' }), h('i', { class: 'vb', text: 'a' })), ' dheer'));
   }, 30);
 }
 let LIO = null;
