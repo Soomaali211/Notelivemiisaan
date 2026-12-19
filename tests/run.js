@@ -12,6 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.waitForFunction(() => [...document.querySelectorAll('.chip')].some(c => /guuleystay/.test(c.textContent)), null, { timeout: 90000 });
   const sum = await p.$$eval('.chip', x => x.map(c => c.textContent).join('|')); const m = sum.match(/(\d+) guuleystay\|(\d+) fashilmay/);
   ok(m && +m[2] === 0 && +m[1] >= 177, 'built-in tests: ' + (m ? m[1] + ' pass / ' + m[2] + ' fail' : sum));
+  if (m && +m[2] > 0) { const failed = await p.$eval('tr', rows => rows.filter(r => r.querySelector('td.fail')).map(r => [...r.querySelectorAll('td')].map(td => td.textContent.trim()).join(' | '))); console.log('BUILT-IN FAILURE DETAILS: ' + JSON.stringify(failed)); }
   // 2) D1: restore rollback keeps data when a write fails mid-way; oversize record rejected before any clear
   const d1 = await p.evaluate(async () => {
     const D = SPE_DATA, id = 'rt-' + Date.now(); await D.DB.put('validation', { id: id + 'a', text: 'x' });
