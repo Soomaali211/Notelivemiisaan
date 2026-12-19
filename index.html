@@ -3197,9 +3197,28 @@ async function pageDiwaan() {
   const body = h('div');
   let KALE = DIWAAN_KALE.concat(HADRAAWI_POEMS);
   const list = () => { const all = DIWAAN.map(p => Object.assign({ author: 'Gaarriye' }, p)).concat(KALE); return ST2.author === 'all' ? all : all.filter(p => p.author === ST2.author); };
-  async function loadKale() { let ps = []; try { ps = (await DB.all('poems')).filter(p => p && p.imp && Array.isArray(p.lines)); } catch (e) { } ps.sort((a, b) => (a.author || '').localeCompare(b.author || '') || (a.seq || 0) - (b.seq || 0));
-    ps = ps.map(p => { if (p.g) return p; try { withAll(() => { const t = E.analyzePoem(p.lines.join('\n'), {}).summary.ranking[0]; if (t) p = Object.assign({}, p, { g: t.nameSo.replace(/\s*\([^)]*\)\s*$/, ''), gi: t.id, p: Math.round(t.coverage * 100) }); }); } catch (e) { } return p; });
-    KALE = DIWAAN_KALE.concat(HADRAAWI_POEMS, ps); }
+  function analyzeDwaanPoem(p) {
+    if (p.g && p.gi) return p;
+    if (!Array.isArray(p.lines) || !p.lines.length) return p;
+    try {
+      let top = null;
+      withAll(() => { top = E.analyzePoem(p.lines.join('\\n'), {}).summary.ranking[0] || null; });
+      if (top) return Object.assign({}, p, {
+        g: top.nameSo.replace(/\\s*\\([^)]*\\)\\s*$/, ''),
+        gi: top.id,
+        p: Math.round(top.coverage * 100)
+      });
+    } catch (e) { }
+    return p;
+  }
+  async function loadKale() {
+    let ps = [];
+    try { ps = (await DB.all('poems')).filter(p => p && p.imp && Array.isArray(p.lines)); } catch (e) { }
+    ps.sort((a, b) => (a.author || '').localeCompare(b.author || '') || (a.seq || 0) - (b.seq || 0));
+    ps = ps.map(analyzeDwaanPoem);
+    const hadraawi = HADRAAWI_POEMS.map(analyzeDwaanPoem);
+    KALE = DIWAAN_KALE.concat(hadraawi, ps);
+  }
   await loadKale();
   const normLine = t => t.normalize('NFC').replace(/[\u200B-\u200F\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
   function parsePoems(text, fb) {
