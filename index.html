@@ -490,7 +490,8 @@ details summary{cursor:pointer;font-weight:600}
 .aback{align-items:center;gap:8px;margin-bottom:8px;flex-wrap:nowrap}
 .aback b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gd .dsw,.dw .dsw{display:flex;gap:6px;margin-bottom:8px}
-.dw .dsw button,.gd .dsw button{flex:1;padding:9px 6px;border:1px solid var(--line,#d8d2c4);background:var(--card,#fff);color:var(--ink,#222);border-radius:10px;font:inherit;font-weight:600}
+.dw .dsw button,.gd .dsw button{flex:1;padding:9px 6px;border:1px solid var(--line,#d8d2c4);background:var(--card,#fff);color:var(--ink,#222);border-radius:999px;font:inherit;font-weight:600}
+.dw .dsw button[aria-pressed=true] img{outline:3px solid var(--accent2);outline-offset:2px}
 .dw .dsw button[aria-pressed=true],.gd .dsw button[aria-pressed=true]{background:var(--accent,#1b6b5a);color:#fff;border-color:transparent}
 .dw input[type=search]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#d8d2c4);border-radius:10px;font:inherit;background:var(--card,#fff);color:var(--ink,#222);margin-bottom:10px}
 .pcard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin-bottom:6px;border:1px solid var(--line,#d8d2c4);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);font:inherit}
@@ -3141,7 +3142,8 @@ function defineTests() {
   t('Qaamuuska', 'Xogta waa la furay: ≥46,500 erey, xarfaha buugga (23) oo dhan buuxa', async () => { const D = await QM.load(); A(D.n >= 46500, 'tirada=' + D.n); A(QM.ORDER.length === 23, 'xarfaha'); let s = 0; QM.ORDER.forEach(c => { const n = (D.byLetter[c] || []).length; A(n > 200, c + ' yar'); s += n; }); A(s >= D.n - 5, 'wadarta xarfaha ' + s + '/' + D.n); });
   t('Qaamuuska', 'Ereyada xarafkiiba waxay ku bilaabmaan xarafkaas', async () => { const D = await QM.load(); QM.ORDER.forEach(c => (D.byLetter[c] || []).forEach(i => A(D.k[i].charAt(0) === c, c + ':' + D.hw[i]))); });
   t('Qaamuuska', 'Sharraxaadda waafaqsan buugga: aabbe (m.l; 1. “Nin ubad dhalay.” 2. “(u.j) Aabbow!; wiilkaygiyow!”; ld aabbo)', async () => { await QM.load(); const i = QM.find('aabbe'); A(i >= 0); const s = QM.senses(i); A(s.pos === 'm.l', s.pos); A(s.list.length === 2, 'qeybaha ' + s.list.length); A(s.list[0].t === 'Nin ubad dhalay.', s.list[0].t); A(/^\(u\.j\) Aabbow!; wiilkaygiyow! ld aabbo\.$/.test(s.list[1].t), s.list[1].t); });
-  t('Qaamuuska', 'Erey ku jira buugga si sax ah u jira (tusaale erey caadi ah)', async () => { await QM.load(); ['gabay', 'maanso', 'miisaan', 'jaan', 'qaaf', 'dhaqan', 'nabad', 'geel', 'biyo', 'hal', 'geeraar', 'sheeko', 'wiil', 'gabadh', 'ciyaar', 'war', 'hees', 'kayd'].forEach(w => A(QM.find(w) >= 0, 'maqan: ' + w)); });
+  t('Qaamuuska', 'Sadarrada Hadraawi waxay ku jiraan raadinta guud ee Diiwaanka', async () => { const L = await QM.corpus(); A(L.some(x => x.src.includes('Amal') && x.t === 'Dadku kala ayaan roon'), 'Sadarka koowaad ee Amal kama muuqdo corpus-ka'); });
+   t('Qaamuuska', 'Erey ku jira buugga si sax ah u jira (tusaale erey caadi ah)', async () => { await QM.load(); ['gabay', 'maanso', 'miisaan', 'jaan', 'qaaf', 'dhaqan', 'nabad', 'geel', 'biyo', 'hal', 'geeraar', 'sheeko', 'wiil', 'gabadh', 'ciyaar', 'war', 'hees', 'kayd'].forEach(w => A(QM.find(w) >= 0, 'maqan: ' + w)); });
   t('Qaamuuska', 'Isku-xigga: ereyada homograph (¹ ² ³) way kala duwan yihiin', async () => { const D = await QM.load(); const a = D.byKey.get('aabbur'); A(a && a.length >= 2 && D.sup[a[0]] === '1' && D.sup[a[1]] === '2'); });
   t('Qaamuuska', 'Raadinta: ku bilaabma, ku jira, ku dhammaada, sax ah, wildcard', async () => { await QM.load(); const p = QM.search('aabb', 'prefix'); A(p.length >= 10 && p.every(i => QM.D.k[i].startsWith('aabb')), 'prefix'); const e = QM.search('aabbe', 'exact'); A(e.length >= 1 && e.every(i => QM.D.k[i] === 'aabbe'), 'exact'); const en = QM.search('nimo', 'end'); A(en.length > 100 && en.every(i => QM.D.k[i].endsWith('nimo')), 'end'); const an = QM.search('abb', 'any'); A(an.length > p.length - 1, 'any'); const w = QM.search('aab?e', 'exact'); A(w.some(i => QM.D.k[i] === 'aabbe') && w.every(i => QM.D.k[i].length === 5), 'wild'); const w2 = QM.search('gab*y', 'exact'); A(w2.some(i => QM.D.k[i] === 'gabay'), 'wild*'); });
   t('Qaamuuska', 'Raadinta: hadhuudh (apostrophe/ddash/akhrin) iyo xarfaha waaweyn', async () => { await QM.load(); const a = QM.search("Aa'", 'exact'); A(a.length >= 1, "aa'"); A(QM.search('GABAY', 'exact').length >= 1, 'weyn'); A(QM.search('ba’an', 'exact').length >= 1, 'ba’an (’)'); });
@@ -3467,7 +3469,7 @@ const QM = (function () {
   async function corpus() {
     const L = []; const push = (t, src, n, kind) => { t = String(t || '').trim(); if (t) L.push({ t, src, n, kind }); };
     const poem = (p, pref, kind) => (p.lines || String(p.text || '').split(/\r?\n/)).forEach((l, j) => push(l, pref + (p.no ? p.no + ' ' : '') + (p.title || ''), j + 1, kind));
-    DIWAAN.forEach(p => poem(p, 'Diiwaanka · ', 'diiwaan')); DIWAAN_KALE.forEach(p => poem(p, 'Diiwaanka · ', 'diiwaan'));
+    DIWAAN.forEach(p => poem(p, 'Diiwaanka · ', 'diiwaan')); DIWAAN_KALE.forEach(p => poem(p, 'Diiwaanka · ', 'diiwaan')); HADRAAWI_POEMS.forEach(p => poem(p, 'Diiwaanka · ', 'diiwaan'));
     let poems = []; try { poems = await DB.all('poems'); } catch (e) { }
     poems.forEach(p => poem(p, 'Maansadaada · ', 'diiwaan'));
     Object.values(GODAD_SAMPLES).filter(s => s.k === 'buug').forEach(s => (s.lines || []).forEach((l, j) => push(l, 'Tusaale buug · ' + s.from, j + 1, 'buug')));
