@@ -493,6 +493,17 @@ details summary{cursor:pointer;font-weight:600}
 .dw .dsw button,.gd .dsw button{flex:1;padding:9px 6px;border:1px solid var(--line,#d8d2c4);background:var(--card,#fff);color:var(--ink,#222);border-radius:10px;font:inherit;font-weight:600}
 .dw .dsw button[aria-pressed=true],.gd .dsw button[aria-pressed=true]{background:var(--accent,#1b6b5a);color:#fff;border-color:transparent}
 .dw input[type=search]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#d8d2c4);border-radius:10px;font:inherit;background:var(--card,#fff);color:var(--ink,#222);margin-bottom:10px}
+.dw-authors{display:flex;align-items:center;gap:14px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0}
+.dw-author-rail{display:flex;align-items:center;gap:9px;overflow-x:auto;min-width:0;flex:1;padding:3px 2px;scrollbar-width:thin}
+.dw-author{position:relative;flex:0 0 58px;width:58px;height:58px;padding:3px;border:2px solid transparent;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center}
+.dw-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e4e4e4,#8e8e8e);color:#242424;font-family:var(--serif);font-size:1rem;font-weight:800;filter:grayscale(1);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);}
+.dw-author.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.dw-author.selected .dw-avatar{background:linear-gradient(145deg,#fff,#777);color:#111}
+.dw-author-count{position:absolute;right:-1px;bottom:-1px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;display:grid;place-items:center;background:var(--ink);color:var(--bg1);font-size:.62rem;font-weight:700;border:2px solid var(--card)}
+.dw-author-current{flex:0 1 42%;min-width:105px;border-left:1px solid var(--line);padding-left:13px;display:flex;flex-direction:column;gap:3px}
+.dw-author-current-label{font-size:.67rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.dw-author-current strong{font-family:var(--serif);font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:520px){.dw-authors{gap:9px;padding:9px}.dw-author{flex-basis:50px;width:50px;height:50px}.dw-avatar{width:41px;height:41px}.dw-author-current{min-width:92px;padding-left:9px}.dw-author-current strong{font-size:.82rem}}
 .pcard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin-bottom:6px;border:1px solid var(--line,#d8d2c4);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);font:inherit}
 .pcard .pn{min-width:34px;font-weight:700;color:var(--accent,#1b6b5a)}
 .pcard .pt{flex:1;min-width:0}.pcard .pt b{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -3192,7 +3203,7 @@ function withMode(md, fn) { const prev = modeLS(); E.setSourceMode(md); try { re
 function modeLS() { if (LS.get('swC', false) === true) return 'C'; return LS.get('swG', true) === false ? (LS.get('swT2', false) ? 'other' : 'G') : (LS.get('swT2', false) ? 'all' : 'G'); }
 async function pageDiwaan() {
   const root = h('div', { class: 'dw' });
-  const ST2 = ST.dw || (ST.dw = { tab: 'G', q: '', open: null, at: null });
+  const ST2 = ST.dw || (ST.dw = { tab: 'G', q: '', open: null, at: null, authorFilter: 'all' });
   const body = h('div');
   let KALE = DIWAAN_KALE.slice();
   const list = () => ST2.tab === 'G' ? DIWAAN : KALE;
@@ -3231,7 +3242,7 @@ async function pageDiwaan() {
         const have = (await DB.all('poems')).filter(p => p.imp && p.author === author); let seq = have.reduce((m, p) => Math.max(m, p.seq || 0), 0);
         for (const p of all) { seq++; await DB.put('poems', { id: 'imp_' + uid(), imp: true, author, seq, no: author.slice(0, 1).toUpperCase() + seq, title: p.title, lines: p.lines, added: Date.now() }); }
         toast(all.length + ' maanso waa la keydiyay'); ta.value = ''; fi.value = '';
-        await loadKale(); ST2.tab = 'K'; ST2.author = author; swLabels(); draw();
+        await loadKale(); ST2.tab = 'K'; ST2.author = author; ST2.authorFilter = author; swLabels(); draw();
       } catch (e) { toast('Khalad: ' + (e && e.message || e), 5000); } finally { btn.disabled = false; btn.textContent = 'Keydi maansooyinka'; }
     } } }, 'Keydi maansooyinka');
     det.appendChild(au); det.appendChild(fi); det.appendChild(ta); det.appendChild(msg); det.appendChild(btn);
@@ -3239,15 +3250,36 @@ async function pageDiwaan() {
   }
   const hl = (t, q) => { const i = nrm(t).indexOf(q); if (i < 0 || nrm(t).length !== t.length) return [t]; return [t.slice(0, i), h('mark', { text: t.slice(i, i + q.length) }), t.slice(i + q.length)]; };
   const openPoem = (idx, at) => { ST2.open = idx; ST2.at = at == null ? null : at; ST2.shown = Math.max(60, (at || 0) + 30); ST2.openLine = null; draw(); window.scrollTo(0, 0); };
+  function drawAuthorPicker() {
+    const all = list();
+    const names = ST2.tab === 'G'
+      ? [{ key: 'G', name: "Maxamed Xaashi Dhamac 'Gaarriye'", count: all.length }]
+      : [...new Set(all.map(p => normLine(p.author || 'Abwaan aan la aqoon')))].sort((a, b) => a.localeCompare(b, 'so')).map(name => ({ key: name, name, count: all.filter(p => normLine(p.author || 'Abwaan aan la aqoon') === name).length }));
+    if (ST2.tab === 'K' && !names.some(x => x.key === ST2.authorFilter)) ST2.authorFilter = 'all';
+    const selected = ST2.tab === 'G' ? names[0] : names.find(x => x.key === ST2.authorFilter);
+    const wrap = h('div', { class: 'dw-authors', 'aria-label': 'Dooro abwaanka' });
+    const rail = h('div', { class: 'dw-author-rail' });
+    const choices = ST2.tab === 'G' ? names : [{ key: 'all', name: 'Dhammaan abwaannada', count: all.length }, ...names];
+    choices.forEach(a => {
+      const active = (ST2.tab === 'G' ? a.key === 'G' : a.key === ST2.authorFilter);
+      const initials = a.key === 'all' ? '∞' : a.name.split(/\\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+      rail.appendChild(h('button', { class: 'dw-author' + (active ? ' selected' : ''), type: 'button', 'aria-pressed': active ? 'true' : 'false', 'aria-label': a.name + ', ' + a.count + ' maanso', title: a.name, on: { click: () => { ST2.authorFilter = a.key; ST2.open = null; draw(); } } }, h('span', { class: 'dw-avatar', 'aria-hidden': 'true', text: initials || 'A' }), h('span', { class: 'dw-author-count', text: String(a.count) })));
+    });
+    const label = ST2.tab === 'G' ? names[0].name : (selected ? selected.name : 'Dhammaan abwaannada');
+    wrap.appendChild(rail);
+    wrap.appendChild(h('div', { class: 'dw-author-current', 'aria-live': 'polite' }, h('span', { class: 'dw-author-current-label', text: 'Abwaanka la doortay' }), h('strong', { text: label })));
+    return wrap;
+  }
   function drawList() {
     const L = list(), q = nrm(ST2.q.trim());
+    body.appendChild(drawAuthorPicker());
     if (ST2.tab === 'K') body.appendChild(importPanel());
     if (!L.length) { body.appendChild(h('div', { class: 'card' }, h('p', { text: 'Weli maansooyin kale lama soo gelin.' }))); return; }
-    const ps = L.map((p, i) => [p, i]).filter(([p]) => !q || nrm(p.no + ' ' + p.title).includes(q));
+    const ps = L.map((p, i) => [p, i]).filter(([p]) => (ST2.tab !== 'K' || ST2.authorFilter === 'all' || normLine(p.author || 'Abwaan aan la aqoon') === ST2.authorFilter) && (!q || nrm((p.author || '') + ' ' + p.no + ' ' + p.title).includes(q)));
     if (q) body.appendChild(h('p', { class: 'chip mute', text: ps.length + ' maanso' }));
     ps.forEach(([p, i]) => body.appendChild(h('button', { class: 'pcard', on: { click: () => openPoem(i) } }, h('span', { class: 'pn', text: p.no }), h('span', { class: 'pt' }, h('b', { text: p.title }), h('small', { text: (p.author ? p.author + ' · ' : '') + p.lines.length + ' sadar' + (p.g ? ' · ' + p.g + ' ' + p.p + '%' : '') })))));
     if (q.length >= 2) {
-      const hits = []; L.forEach((p, i) => p.lines.forEach((t, k) => { if (hits.length < 60 && nrm(t).includes(q)) hits.push([p, i, k, t]); }));
+      const hits = []; L.forEach((p, i) => { if (ST2.tab === 'K' && ST2.authorFilter !== 'all' && normLine(p.author || 'Abwaan aan la aqoon') !== ST2.authorFilter) return; p.lines.forEach((t, k) => { if (hits.length < 60 && nrm(t).includes(q)) hits.push([p, i, k, t]); }); });
       body.appendChild(h('h3', { text: 'Sadarro: ' + hits.length + (hits.length >= 60 ? '+' : '') }));
       hits.forEach(([p, i, k, t]) => body.appendChild(h('button', { class: 'hitl', on: { click: () => openPoem(i, k) } }, h('span', null, hl(t, q)), h('small', { text: p.no + ' ' + p.title + ' · sadar ' + (k + 1) }))));
       if (!hits.length && !ps.length) body.appendChild(h('p', { class: 'chip mute', text: 'Wax la mid ah lama helin.' }));
