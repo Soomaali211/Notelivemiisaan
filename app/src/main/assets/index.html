@@ -3202,7 +3202,7 @@ async function pageDiwaan() {
     if (!Array.isArray(p.lines) || !p.lines.length) return p;
     try {
       let top = null;
-      withAll(() => { top = E.analyzePoem(p.lines.join('\\n'), {}).summary.ranking[0] || null; });
+      withAll(() => { top = E.analyzePoem(p.lines.join('\n'), {}).summary.ranking[0] || null; });
       if (top) return Object.assign({}, p, {
         g: top.nameSo.replace(/\\s*\\([^)]*\\)\\s*$/, ''),
         gi: top.id,
