@@ -4,10 +4,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https: http://localhost:* http://127.0.0.1:*; form-action 'none'; base-uri 'none'">
 <title>Falanqeeyaha Maansada Soomaaliyeed</title>
 <style>:root{
-  --bg1:#F1E4CC;--bg2:#E9D5B5;--ink:#3B281F;--ink2:#654936;--mute:#8A725E;
+  --bg1:#F1E4CC;--bg2:#E9D5B5;--ink:#3B281F;--ink2:#654936;--mute:#6E5846;
   --card:rgba(255,250,240,.82);--card-b:rgba(255,248,232,.94);--line:rgba(59,40,31,.16);
   --accent:#75452F;--accent2:#C18A4D;--accent-ink:#fffaf0;
-  --ok:#14804a;--warn:#b26a00;--bad:#b3261e;--info:#2a5fa8;--viol:#6b4fb3;
+  --ok:#14804a;--warn:#8A5000;--bad:#b3261e;--info:#2a5fa8;--viol:#6b4fb3;
   --c-xag:#0e8f8a;--c-q:#d99a1e;--c-far:#8a97a3;--c-amb:#7b5fc7;--c-s:#4d7fb8;
   --shadow:5px 6px 18px rgba(83,55,34,.12),-4px -4px 14px rgba(255,250,240,.85);
   --shadow-in:inset 2px 2px 6px rgba(83,55,34,.12),inset -2px -2px 6px rgba(255,250,240,.8);
@@ -272,8 +272,8 @@ details summary{cursor:pointer;font-weight:600}
 .nlfab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:var(--shadow)}
 @media(min-width:861px){.nlfab{left:272px}}
 .nsc{padding:10px 12px}.nstrip{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
-.ncirc{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:650 .78rem var(--sans);cursor:pointer;padding:0;scroll-snap-align:center}
-.ncirc.bad{border-color:var(--bad,#b22)}.ncirc.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ncirc{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:650 .78rem var(--sans);cursor:pointer;padding:0;scroll-snap-align:center}
+.ncirc::after{content:'';position:absolute;inset:-5px}.ncirc.bad{border-color:var(--bad,#b22)}.ncirc.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nsl{margin:2px 2px 0}
 .t2g{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.t2g{grid-template-columns:1fr}}
 .t2g select,.t2g input[type=text]{width:100%;margin-bottom:6px}
@@ -589,7 +589,7 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 
 .uwrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:4px 0 2px}.uwrap svg.uch{width:auto;max-width:none;height:178px;margin:0 auto;display:block}
 .ucol{cursor:pointer;outline:none}.ucol .ubar{transition:opacity .15s,filter .15s}.ucol:hover .ubar{filter:brightness(1.12)}
-.ucol.sel .ubar{stroke:var(--ink);stroke-width:2}.ucol.sel .uno{fill:var(--accent);font-weight:800}.ucol:focus-visible .ubar{stroke:var(--accent);stroke-width:2}
+.ucol.sel .ubar,.ubar.sel{stroke:var(--ink);stroke-width:2}.ucol.sel .uno{fill:var(--accent);font-weight:800}.ucol:focus-visible .ubar{stroke:var(--accent);stroke-width:2}
 .lwrap{position:relative;display:block}.lwrap .mfl{margin:2px 0 8px}
 .llist{padding:4px 0!important}.lrow{display:grid;grid-template-columns:2.4em 1fr;align-items:baseline;gap:6px;padding:7px 12px;cursor:pointer;line-height:1.4;border:0}
 .lrow:hover,.lrow.sel{background:var(--card-b)}.lrow .ln{color:var(--mute);font:600 .74rem var(--sans);text-align:right;font-variant-numeric:tabular-nums}.lrow .ln.bad{color:var(--bad)}.lrow .lt{font-family:var(--serif);font-size:1rem;overflow-wrap:anywhere}
@@ -1609,6 +1609,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.SPE_K
 
 const NAME = 'somali_poetry_analyzer_v1';
 const STORES = ['projects', 'poems', 'analyses', 'knowledge', 'materials', 'settings', 'validation', 'reports'];
+/* Schema: version kordhi + ku dar DB_MIGRATIONS[n] = (db, tx) => {...} marka isbeddel schema la sameeyo */
+const DB_VERSION = 1, DB_MIGRATIONS = {};
 const LIMITS = { file: 25 * 1024 * 1024, text: 5 * 1024 * 1024, record: 4 * 1024 * 1024 };
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -1631,8 +1633,9 @@ const DB = (function () {
       return new Promise(res => {
         try {
           if (!root.indexedDB) { fallback('IndexedDB lama helin'); return res(false); }
-          const r = indexedDB.open(NAME, 1);
-          r.onupgradeneeded = () => { STORES.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }); };
+          const r = indexedDB.open(NAME, DB_VERSION);
+          r.onupgradeneeded = ev => { STORES.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+            for (let v = (ev.oldVersion || 0) + 1; v <= DB_VERSION; v++) { const m = DB_MIGRATIONS[v]; if (m) m(r.result, r.transaction); } };
           r.onsuccess = () => { db = r.result; res(true); };
           r.onerror = () => { fallback('IndexedDB waa la diiday (' + (r.error && r.error.name) + ')'); res(false); };
           r.onblocked = () => { fallback('IndexedDB waa la xidhay'); res(false); };
@@ -1738,10 +1741,20 @@ function validateBackup(obj) {
 }
 async function restoreBackup(obj, replace) {
   const errs = validateBackup(obj); if (errs.length) throw new Error(errs.join('; '));
+  const names = Object.keys(obj.stores);
+  // 1) hubi cabbirka diiwaan kasta KAHOR wax la tirtiro (fashil hore = xog ma lunto)
+  for (const s of names) for (const r of obj.stores[s]) if (JSON.stringify(r).length > LIMITS.record) throw new Error('Diiwaan ayaa aad u weyn (' + s + '/' + String(r.id).slice(0, 20) + ') — soo-celinta waa la joojiyay, xogtaada waa dhammaystiran');
+  // 2) snapshot gudaha ah (haddii beddel la sameeyo) si fashil dhexe loo soo celiyo
+  const snap = {}; if (replace) for (const s of names) snap[s] = await DB.all(s);
   let n = 0;
-  for (const s of Object.keys(obj.stores)) {
-    if (replace) await DB.clear(s);
-    for (const r of obj.stores[s]) { await DB.put(s, r); n++; }
+  try {
+    for (const s of names) {
+      if (replace) await DB.clear(s);
+      for (const r of obj.stores[s]) { await DB.put(s, r); n++; }
+    }
+  } catch (e) {
+    if (replace) { try { for (const s of names) { await DB.clear(s); for (const r of snap[s]) await DB.put(s, r); } } catch (e2) { throw new Error('Soo-celintu way fashilantay oo rollback-na wuu fashilmay: ' + e2.message); } }
+    throw new Error('Soo-celintu way fashilantay' + (replace ? ' — xogtii hore waa la soo celiyay' : '') + ': ' + (e && e.message || e));
   }
   return n;
 }
@@ -1991,8 +2004,26 @@ const FIXED_EX = {
   12: ['Waddaadadu heerka xaydhaleh way cunaane', 'illaahay maad ka yaabtaanoodna siisaa', 'Wankii badhi kaa balaayada kaa Sabaale', 'Kuraankuro buuraneey riyi waa balaayee'],
   18: ['Hooyo caano I sii', 'Horta reerku ha dego']
 };
+/* P1: fihrisko tusaalayaasha oo la dhisaa waqtiga firaaqada (chunks) si Jaantus-ku u furmo isla markiiba; haddii aan diyaar ahayn → habkii hore (scan toos ah) */
+const EXIDX = { map: new Map(), done: false, started: false };
+function startExIndex() {
+  if (EXIDX.started) return; EXIDX.started = true;
+  const flat = []; (window.SPE_DIWAAN || []).forEach(p => p.lines.forEach(t => flat.push([t, p.title]))); let i = 0;
+  const step = () => {
+    const prev = E.getSourceMode(); const t0 = performance.now();
+    try { E.setSourceMode('all');
+      while (i < flat.length && performance.now() - t0 < 12) {
+        const [t, title] = flat[i++]; const r = E.analyzeLine(t);
+        for (const m of r.matches) { if (m.car) continue; E.chartFor(m).figs.forEach(f => { if (f.hit && !EXIDX.map.has(f.spec)) EXIDX.map.set(f.spec, { t: t.trim(), p: title }); }); }
+      }
+    } catch (e) { EXIDX.started = false; return; } finally { E.setSourceMode(prev); }
+    if (i < flat.length) setTimeout(step, 30); else EXIDX.done = true;
+  };
+  setTimeout(step, 4000);
+}
 function exampleLine(sp) {
   if (EXCACHE.has(sp)) return EXCACHE.get(sp);
+  if (EXIDX.done) { const r = EXIDX.map.get(sp) || null; EXCACHE.set(sp, r); return r; }
   let res = null; const prevMode = E.getSourceMode(); E.setSourceMode('all');
   try {
     outer: for (const p of (window.SPE_DIWAAN || [])) for (const t of p.lines) {
@@ -2200,6 +2231,16 @@ function unitsChart(result, onSelect) {
   const gid = st => { const c = color[st] || '--c-far'; if (!seen[c]) { seen[c] = 'ug' + c.replace(/-/g, ''); const g = sv('linearGradient', { id: seen[c], x1: 0, y1: 0, x2: 0, y2: 1 }); g.appendChild(sv('stop', { offset: '0', style: 'stop-color:var(' + c + ')' })); g.appendChild(sv('stop', { offset: '1', style: 'stop-color:var(' + c + ');stop-opacity:.55' })); defs.appendChild(g); } return seen[c]; };
   const yOf = v => base - (v / top) * ph;
   for (let t = 0; t <= top; t += 5) { const y = yOf(t); svg.appendChild(sv('line', { x1: padL - 4, x2: W - padR + 6, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': t === 0 ? 1.2 : .6, opacity: t === 0 ? 1 : .55 })); svg.appendChild(sv('text', { x: padL - 8, y: y + 3.5, 'text-anchor': 'end', 'font-size': 9.5, fill: 'var(--mute)' }, String(t))); }
+  const big = L.length > 300;   // P1: chart weyn — hal node (rect) sadar kasta halkii ~5; click = svg-level
+  if (big) {
+    L.forEach((l, i) => {
+      const cx = padL + i * slot + slot / 2, hh = Math.max(2, (l.unitsMax / top) * ph);
+      svg.appendChild(sv('rect', { class: 'ubar' + (((window.SPE_APP || {}).ST || {}).sel === l.no ? ' sel' : ''), 'data-ln': l.no, x: cx - bw / 2, y: base - hh, width: bw, height: hh, rx: Math.min(4, bw / 2.4), fill: 'url(#' + gid(l.status) + ')' }));
+      if (i % Math.ceil(30 / slot) === 0) svg.appendChild(sv('text', { class: 'uno', x: cx, y: H - 7, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--mute)' }, String(l.no)));
+    });
+    svg.style.cursor = 'pointer';
+    svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) * (W / r.width); const i = Math.max(0, Math.min(L.length - 1, Math.floor((x - padL) / slot))); onSelect && onSelect(L[i]); });
+  } else
   L.forEach((l, i) => {
     const cx = padL + i * slot + slot / 2, x = cx - bw / 2, hh = Math.max(3, (l.unitsMax / top) * ph);
     const g = sv('g', { class: 'ucol' + (((window.SPE_APP || {}).ST || {}).sel === l.no ? ' sel' : ''), 'data-ln': l.no, tabindex: 0, role: 'button', 'aria-label': 'Sadar ' + l.no + ': ' + l.unitsMin + (l.unitsMax !== l.unitsMin ? '–' + l.unitsMax : '') + ' shaqal' });
@@ -2327,14 +2368,14 @@ function reportCSV(result) {
   return rows.join('\n');
 }
 
-window.SPE_UI = { exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
+window.SPE_UI = { startExIndex, exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, add, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip, STATUS_CHIP, buildReportDOM, reportHTML, reportTXT, reportJSON, reportCSV, usedRuleRefs, refText, lastTests, csvCell };
 })();
 
 /* ===== APP PART 2: state, pages, tests, boot ===== */
 (function () {
 'use strict';
 const { DB, Data, LS, uid, now, RemoteAdapter } = SPE_DATA; const E = SPE; const K = SPE_KB;
-const { exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
+const { startExIndex, exampleLine, FIXED_EX, carMiniChart, isCar, carChart, carDistinguish, tabCarChart, gaarriyeChart, figDOM, chartGallery, h, sv, $, toast, download, esc, tick, pct, analyzeAsync, meterSVG, legend, cells, unitsChart, jaanText, expectedFor, statusChip, kbChip } = SPE_UI;
 
 const ST = { page: 'dash', title: '', text: '', poemId: null, projectId: null, result: null, sel: null, tab: 'lines', shown: 150, ai: { mode: LS.get('aiMode', 'local'), key: '', provider: LS.get('aiProvider', 'anthropic'), model: LS.get('aiModel', ''), endpoint: LS.get('aiEndpoint', ''), persist: LS.get('aiPersist', false) }, cfg: Object.assign({ theme: 'auto', fs: 16, farcame: true }, LS.get('cfg', {})) };
 if (ST.ai.persist) ST.ai.key = LS.get('aiKey', '');
@@ -2381,7 +2422,8 @@ async function doAnalyze() {
   ST.ms = Math.round(performance.now() - t0); setProgress(1); await persistDraft();
   return ST.result;
 }
-async function persistDraft() { try { await DB.put('settings', { id: 'draft', title: ST.title, text: ST.text, updated: now() }); } catch (e) { } }
+let _draftWarn = 0;
+async function persistDraft() { try { await DB.put('settings', { id: 'draft', title: ST.title, text: ST.text, updated: now() }); } catch (e) { if (Date.now() - _draftWarn > 60000) { _draftWarn = Date.now(); try { toast('Draft lama keydin karin — keydi gacanta (Backup)'); } catch (e2) { } } } }
 async function ensureProject() {
   if (ST.projectId && await DB.get('projects', ST.projectId)) return ST.projectId;
   const ps = await Data.list('projects'); let p = ps.find(x => x.name === 'Guud');
@@ -2607,7 +2649,8 @@ function openLineSheet(no) {
     closeQmSheet();
     const back = h('div', { class: 'qm-back', on: { click: closeQmSheet } });
     sheet = h('div', { class: 'qm-sheet ls', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Faahfaahinta sadarka' });
-    QM_SHEET = h('div', { class: 'qm-wrap' }, back, sheet); document.body.appendChild(QM_SHEET); document.documentElement.classList.add('qm-lock');
+    QM_OPENER = document.activeElement; sheet.setAttribute('tabindex', '-1');
+    QM_SHEET = h('div', { class: 'qm-wrap' }, back, sheet); document.body.appendChild(QM_SHEET); document.documentElement.classList.add('qm-lock'); try { sheet.focus({ preventScroll: true }); } catch (e) { }
   }
   sheet.textContent = ''; sheet.scrollTop = 0;
   const m0 = l.matches.find(x => x.id === dom) || l.matches[0] || null;
@@ -2930,7 +2973,7 @@ async function pageAI() {
   const prov = h('select', { 'aria-label': 'Provider' }, Object.keys(AI_PROVIDERS).map(k => h('option', { value: k, text: AI_PROVIDERS[k].name, selected: a.provider === k })));
   const key = h('input', { type: 'password', autocomplete: 'off', placeholder: 'API key (ma jiro haddii backend proxy la isticmaalo)', value: a.key }), model = h('input', { type: 'text', placeholder: AI_PROVIDERS[a.provider].model || 'model', value: a.model }), ep = h('input', { type: 'url', placeholder: AI_PROVIDERS[a.provider].url || 'https://your-backend.example/api/ai', value: a.endpoint });
   const mode = h('select', { 'aria-label': 'Habka' }, [['local', 'Deegaan kaliya (AI la'+ ' isticmaalayo ma jiro)'], ['ai', 'AI'], ['hybrid', 'Isku-dhafan (deegaan + sharaxaad AI)']].map(([v, t]) => h('option', { value: v, text: t, selected: a.mode === v })));
-  const pers = h('input', { type: 'checkbox', checked: a.persist, id: 'pers' }); const res = h('div');
+  const pers = h('input', { type: 'checkbox', checked: a.persist, id: 'pers', on: { change: () => { if (pers.checked && !confirm('Furaha AI waxaa lagu keydin doonaa qoraal cad (aan sir ahayn) qalabkan. Ma hubtaa?')) pers.checked = false; } } }); const res = h('div');
   const save = () => { a.provider = prov.value; a.key = key.value.trim(); a.model = model.value.trim(); a.endpoint = ep.value.trim(); a.mode = mode.value; a.persist = pers.checked; LS.set('aiMode', a.mode); LS.set('aiProvider', a.provider); LS.set('aiModel', a.model); LS.set('aiEndpoint', a.endpoint); LS.set('aiPersist', a.persist); if (a.persist) LS.set('aiKey', a.key); else { try { localStorage.removeItem('spa_aiKey'); } catch (e) { } } };
   root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Dejinta' }), h('label', { text: 'Habka falanqaynta' }), mode, h('label', { text: 'Provider' }), prov, h('label', { text: 'API key' }), key,
     h('label', null, pers, ' Key-ga ku xasuuso browser-kan (localStorage) — khatar badan; cabbirka caadiga ah: kaliya kulanka (session) wuu ku jiraa'), h('label', { text: 'Model' }), model, h('label', { text: 'Endpoint (ikhtiyaari / backend proxy)' }), ep,
@@ -2953,7 +2996,7 @@ async function pageSettings() {
   root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Keydka degaanka (IndexedDB)' }), h('p', { class: 'chip ' + (DB.mode === 'indexeddb' ? 'ok' : 'bad'), text: DB.mode === 'indexeddb' ? 'IndexedDB waa shaqeynayaa — xogtu waxay ku sii jirtaa bogga la cusboonaysiiyo.' : 'IndexedDB ma shaqeynayo (' + DB.why + ') — xogtu way luntaa marka bogga la xidho!' }),
     h('p', { class: 'note info', text: 'Keydkani waa degaan (browser-kan oo keliya). MA AHA keyd daruur (cloud). Si aad ugu wadaagto qalab kale, isticmaal Backup, ama dib u xidh backend (hoos).' }),
     h('dl', { class: 'kv' }, Object.keys(counts).map(k => [h('dt', { text: k }), h('dd', { text: String(counts[k]) })])),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn primary', on: { click: async () => { const b = await SPE_DATA.makeBackup(); download('somali_poetry_backup_' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(b)); toast('Backup waa la soo dejiyay'); } } }, 'Backup samee'), h('button', { class: 'btn', on: { click: () => fileIn.click() } }, 'Restore ka dhig backup'), fileIn,
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn primary', on: { click: async () => { const b = await SPE_DATA.makeBackup(); download('somali_poetry_backup_' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(b)); LS.set('lastBackup', Date.now()); toast('Backup waa la soo dejiyay'); } } }, 'Backup samee'), h('button', { class: 'btn', on: { click: () => fileIn.click() } }, 'Restore ka dhig backup'), fileIn,
       h('button', { class: 'btn danger', on: { click: async () => { if (confirm('DHAMMAAN xogta keydka waa la tirtirayaa. Sii wad?') && confirm('Hubaal? Tani dib looma celin karo.')) { for (const s of SPE_DATA.STORES) await DB.clear(s); ST.poemId = null; ST.result = null; toast('Keydka waa la tirtiray'); go('settings'); } } } }, 'Tirtir xogta oo dhan'))));
   const base = h('input', { type: 'url', placeholder: 'https://api.example.com', value: LS.get('backendUrl', '') }), tok = h('input', { type: 'password', placeholder: 'Bearer token (ikhtiyaari)', value: '' }), res = h('div');
   root.appendChild(h('div', { class: 'card' }, h('h2', { text: 'Backend (ikhtiyaari)' }), h('p', { text: 'Lakabka API-ga wuu go\'doomiyaa: UI-ga wuxuu ku dhex shaqeeyaa "Data" adapter. Haddii backend la geliyo oo shaqeeyo, waxaa loo isticmaalaa REST (/api/{store}/{id}, /api/health); haddii kale waxaa laga dhigayaa keydka degaanka.' }), h('label', { text: 'Base URL' }), base, h('label', { text: 'Token' }), tok,
@@ -3476,7 +3519,8 @@ async function pageQaamuus() {
 }
 /* tusaha (sheet) — isla bogga, kor ayuu ka yimaadaa */
 let QM_SHEET = null;
-function closeQmSheet() { if (QM_SHEET) { QM_SHEET.remove(); QM_SHEET = null; document.documentElement.classList.remove('qm-lock'); } }
+let QM_OPENER = null;
+function closeQmSheet() { if (QM_SHEET) { QM_SHEET.remove(); QM_SHEET = null; document.documentElement.classList.remove('qm-lock'); const o = QM_OPENER; QM_OPENER = null; try { if (o && o.isConnected && o.focus) o.focus({ preventScroll: true }); } catch (e) { } } }
 async function openEntry(i, fresh) {
   const S = ST.qm; const D = QM.D; if (fresh) S.stack = []; else if (S.cur != null) S.stack.push(S.cur);
   S.cur = i; S.all = S.all || false; S.ashown = 40;
@@ -3787,6 +3831,9 @@ async function boot() {
   $('#menuBtn').addEventListener('click', () => setMenu(!$('#side').classList.contains('open')));
   document.addEventListener('click', e => { if ($('#side').classList.contains('open') && !e.target.closest('#side') && !e.target.closest('#menuBtn')) setMenu(false); });
   /* Back button (Android): close menu/sheet -> scroll to top -> Note Live -> (native: double-press to exit) */
+  startExIndex();
+  /* D3: xusuusin backup (30 maalmood) — kaliya haddii xog jirto */
+  setTimeout(async () => { try { const fs = LS.get('firstSeen', 0); if (!fs) { LS.set('firstSeen', Date.now()); return; } const ref = LS.get('lastBackup', 0) || fs; if (Date.now() - ref > 30 * 864e5 && ((await DB.count('poems')) + (await DB.count('projects'))) > 0) toast('Xusuusin: backup lama samayn 30+ maalmood — Dejinta → Backup samee'); } catch (e) { } }, 3500);
   window.SPE_BACK = () => {
     try {
       if (QM_SHEET) { closeQmSheet(); return true; }
@@ -3802,7 +3849,7 @@ async function boot() {
   let wasM = isMobile(); window.addEventListener('resize', () => { const m = isMobile(); if (m !== wasM) { wasM = m; const ra = document.querySelector('#resultArea'); if (ST.page === 'analyze' && ra && ST.result) renderResult(ra); } });
   $('#themeBtn').addEventListener('click', () => { const cur = document.documentElement.getAttribute('data-theme'); ST.cfg.theme = cur === 'dark' ? 'light' : 'dark'; applyCfg(); });
   window.addEventListener('online', () => toast('Internet waa soo noqday')); window.addEventListener('offline', () => toast('Offline — hababka deegaanku way shaqeynayaan'));
-  window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ST.page === 'analyze') { const b = $('#btnAn'); b && b.click(); } });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && QM_SHEET) { closeQmSheet(); return; } if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ST.page === 'analyze') { const b = $('#btnAn'); b && b.click(); } });
   window.addEventListener('unhandledrejection', e => { console.error(e.reason); });
   await go('note'); document.body.setAttribute('data-ready', '1');
 }

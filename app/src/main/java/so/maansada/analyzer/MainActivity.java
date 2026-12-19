@@ -10,6 +10,7 @@ import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -52,7 +53,18 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                String sc = u.getScheme();
+                if ("http".equals(sc) || "https".equals(sc) || "mailto".equals(sc)) {   // allowlist: scheme kale lama furo
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                }
+                return true;
+            }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                // renderer-ku wuu dhintay (xusuus yar, qoraal weyn): dib u abuur WebView-ga halkii app-ku burburi lahaa
+                runOnUiThread(new Runnable() { public void run() {
+                    Toast.makeText(MainActivity.this, "Bogga dib ayaa loo furay (xusuus yar). Draft-kaaga waa la keydiyay.", Toast.LENGTH_LONG).show();
+                    recreate();
+                } });
                 return true;
             }
         });
@@ -74,9 +86,11 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public void saveFile(String name, String mime, String content) {
+            if (content == null || content.length() > 30 * 1024 * 1024) return;   // xad cabbir
             pendingBytes = content.getBytes(StandardCharsets.UTF_8);
             pendingMime = (mime == null || mime.isEmpty()) ? "text/plain" : mime;
-            final String n = name;
+            String n0 = (name == null ? "file.txt" : name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_")).trim();
+            final String n = n0.isEmpty() ? "file.txt" : n0;
             runOnUiThread(new Runnable() { public void run() {
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
