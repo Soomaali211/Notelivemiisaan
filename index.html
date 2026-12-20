@@ -618,14 +618,14 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 /* Diiwaanka: tabs wareegsan oo isku cabbir ah */
 .dw .dw-author-switcher{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:12px 0 14px;min-width:0}
 .dw .dw-author-choice{display:flex;flex:0 0 66px;flex-direction:column;align-items:center;gap:5px;min-width:0}
-.dw .dw-author-tab{box-sizing:border-box;width:62px;height:62px;min-width:62px;max-width:62px;padding:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--line,#d8d2c4)!important;border-radius:50%!important;background:var(--card,#fff)!important;color:var(--ink,#222)!important;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .18s,box-shadow .18s,transform .18s}
-.dw .dw-author-tab[aria-pressed=true]{border:3px solid var(--accent,#1b6b5a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#1b6b5a) 18%,transparent);transform:scale(1.04)}
+.dw .dw-author-switcher .dw-author-tab{box-sizing:border-box;flex:0 0 62px!important;width:62px;height:62px;min-width:62px;max-width:62px;padding:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--line,#d8d2c4)!important;border-radius:50%!important;background:var(--card,#fff)!important;color:var(--ink,#222)!important;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .18s,box-shadow .18s,transform .18s}
+.dw .dw-author-switcher .dw-author-tab[aria-pressed=true]{border:3px solid var(--accent,#1b6b5a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#1b6b5a) 18%,transparent);transform:scale(1.04)}
 .dw .dw-author-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%;border-radius:50%;filter:grayscale(1);transform:scale(1.16)}
 .dw .dw-all-tab{background:var(--card,#fff)!important}
 .dw .dw-all-icon{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:34px;line-height:1;font-weight:700;color:var(--accent,#1b6b5a)}
 .dw .dw-author-label{font-size:.72rem;line-height:1.1;font-weight:650;text-align:center;white-space:nowrap;color:var(--mute,#777)}
 .dw .dw-selected-author{margin-left:auto;min-width:0;max-width:42%;font-size:.83rem;line-height:1.25;text-align:right;overflow-wrap:anywhere;color:var(--ink,#222)}
-@media(max-width:390px){.dw .dw-author-switcher{gap:6px}.dw .dw-author-choice{flex-basis:58px}.dw .dw-author-tab{width:56px;height:56px;min-width:56px;max-width:56px}.dw .dw-selected-author{font-size:.74rem;max-width:35%}}
+@media(max-width:390px){.dw .dw-author-switcher{gap:6px}.dw .dw-author-choice{flex-basis:58px}.dw .dw-author-switcher .dw-author-tab{flex-basis:56px!important;width:56px;height:56px;min-width:56px;max-width:56px}.dw .dw-selected-author{font-size:.74rem;max-width:35%}}
 </style></head><body>
 <div class="progress" id="progress"><div class="bar"><i style="width:0%"></i></div></div>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">م</div><div><b>Miisaanka Maansada</b><small>Falanqayn · Jaan · Xarafraac</small></div></div><nav class="nav" id="nav" aria-label="Menu"></nav><div class="foot">Offline · hal fayl · ma ahan xaqiijin cilmiyeed</div></aside>
