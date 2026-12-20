@@ -2350,8 +2350,7 @@ function buildReportDOM(title, text, result) {
 function reportHTML(title, text, result) {
   const node = buildReportDOM(title, text, result);
   const css = 'body{font-family:Georgia,serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111;line-height:1.5}table{border-collapse:collapse;width:100%;font-size:.9em}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}h1,h2{font-family:system-ui,sans-serif}.note{border:1px solid #c90;padding:8px;background:#fff8e6}';
-  return '<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>' + esc('Warbixin: ' + (title || '')) + '</title><style>' + css + '\n
-</style></head><body>' + node.outerHTML + '</body></html>';
+  return '<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>' + esc('Warbixin: ' + (title || '')) + '</title><style>' + css + '\n</style></head><body>' + node.outerHTML + '</body></html>';
 }
 function reportTXT(title, text, result) {
   const d = reportData(title, text, result), S = d.S, o = [];
