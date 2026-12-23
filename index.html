@@ -626,6 +626,25 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 .dw .dw-author-switcher .dw-author-tab::after{content:"";position:absolute;z-index:3;inset:-4px;border:3px solid var(--dw-author-active);border-radius:50%;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity .18s,transform .18s}
 .dw .dw-author-switcher .dw-author-tab[aria-pressed=true]{border-color:var(--dw-author-ring)!important;transform:scale(1.035);opacity:1}
 .dw .dw-author-switcher .dw-author-tab[aria-pressed=true]::after{opacity:1;transform:scale(1);box-shadow:0 0 0 2px var(--dw-author-active-glow)}
+/* Diiwaan reader header: 2 saf, sticky, isku-uruur marka scroll la sameeyo */
+.dw .rdhead{display:block!important;position:sticky;top:0;z-index:30;margin:0 0 10px;padding:8px 10px;background:linear-gradient(var(--card),var(--card)),var(--bg1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--card-b);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:padding .18s}
+.dw .rdbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+.dw .rdbar .btn.sm{min-height:38px;padding:0 11px;font-size:.84rem;white-space:nowrap;flex:0 0 auto}
+.dw .rdbar .rdback{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.dw .rdtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-width:0}
+.dw .rdtitle h2{margin:0;min-width:0;flex:1 1 auto;font-family:var(--serif);font-size:1.18rem;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere;transition:font-size .18s}
+.dw .rdside{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;max-width:42%}
+.dw .rdphoto{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--card-b)}
+.dw .rdinit{display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--card-b);color:var(--mute)}
+.dw .rdname{display:none;font-size:.78rem;font-weight:400;color:var(--mute);text-align:right;overflow-wrap:anywhere}
+.dw .rdhead.cmp{padding:5px 10px}
+.dw .rdhead.cmp .rdbar .btn.sm{min-height:32px}
+.dw .rdhead.cmp .rdtitle{margin-top:4px}
+.dw .rdhead.cmp .rdtitle h2{font-size:.92rem}
+.dw .rdhead.cmp .rdphoto{display:none}
+.dw .rdhead.cmp .rdname{display:block}
+@media(max-width:860px){.dw .rdhead{top:53px}}
+@media(prefers-reduced-motion:reduce){.dw .rdhead,.dw .rdtitle h2{transition:none}}
 .dw .dw-author-switcher .dw-author-tab:focus-visible{outline:2px solid var(--dw-author-active);outline-offset:3px}
 .dw .dw-author-choice:has(.dw-author-tab[aria-pressed=true]){opacity:1}
 .dw .dw-author-photo{position:relative;z-index:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%;border-radius:50%;overflow:hidden;filter:grayscale(1) contrast(1.08);transform:scale(1.16);mix-blend-mode:multiply}
@@ -3296,12 +3315,22 @@ async function pageDiwaan() {
       if (!hits.length && !ps.length) body.appendChild(h('p', { class: 'chip mute', text: 'Wax la mid ah lama helin.' }));
     }
   }
+  const backIcon = () => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('width', '20'); n.setAttribute('height', '20'); n.setAttribute('aria-hidden', 'true'); const pa = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pa.setAttribute('d', 'M15 5l-7 7 7 7'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '2.4'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round'); n.appendChild(pa); return n; };
   function drawReader() {
     let p = list().find(x => pid(x) === ST2.open); if (p) p = analyzeDwaanPoem(p); if (!p) { ST2.open = null; return draw(); }
-    body.appendChild(h('div', { class: 'row aback' }, h('button', { class: 'btn sm', on: { click: () => { ST2.open = null; draw(); } } }, '← Diiwaanka'), h('b', { text: p.no + ' ' + p.title })));
+    const bar = h('div', { class: 'rdbar' },
+      h('button', { class: 'btn sm rdback', 'aria-label': 'Diiwaanka', title: 'Diiwaanka', on: { click: () => { ST2.open = null; draw(); } } }, backIcon()),
+      h('button', { class: 'btn sm', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('analyze'); setTimeout(() => { const b = document.getElementById('btnAn'); if (b) b.click(); }, 60); } } }, 'Falanqayn'),
+      h('button', { class: 'btn sm primary', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('note'); } } }, 'Ku fur Note Live'));
+    const au = p.author || 'Gaarriye'; const photo = au === 'Gaarriye' ? G_IMG : au === 'Hadraawi' ? H_IMG : null;
+    const head = h('div', { class: 'rdhead' }, bar,
+      h('div', { class: 'rdtitle' }, h('h2', { text: p.no + ' · ' + p.title }),
+        h('div', { class: 'rdside' }, photo ? h('img', { class: 'rdphoto', src: photo, alt: au }) : h('span', { class: 'rdphoto rdinit', text: au.slice(0, 1).toUpperCase() }), h('span', { class: 'rdname', text: au }))));
+    body.appendChild(head);
+    const onScr = () => { const y = window.scrollY; if (!head.isConnected) { window.removeEventListener('scroll', onScr); return; } if (y > 40) head.classList.add('cmp'); else if (y < 10) head.classList.remove('cmp'); };
+    window.addEventListener('scroll', onScr, { passive: true }); onScr();
     if (p.g) body.appendChild(godBanner(p.g, p.p / 100, 'Godka guud ee maansada — xisaabta matoorka (Gaarriye + xeerarka kale). ' + p.lines.length + ' sadar.', p.p >= 90 ? 'ok' : 'warn'));
-    body.appendChild(h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm primary', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('note'); } } }, 'Ku fur Note Live')));
-    if (p.imp) { let armed = false; const del = h('button', { class: 'btn sm', style: 'margin-left:8px', on: { click: async () => { if (!armed) { armed = true; del.textContent = 'Mar kale taabo si aad u tirtirto'; setTimeout(() => { armed = false; del.textContent = 'Tirtir'; }, 3000); return; } try { await DB.del('poems', p.id); } catch (e) { } await loadKale(true); ST2.open = null; draw(); } } }, 'Tirtir'); body.lastChild.appendChild(del); }
+    if (p.imp) { let armed = false; const del = h('button', { class: 'btn sm', style: 'margin-left:auto', on: { click: async () => { if (!armed) { armed = true; del.textContent = 'Mar kale taabo si aad u tirtirto'; setTimeout(() => { armed = false; del.textContent = 'Tirtir'; }, 3000); return; } try { await DB.del('poems', p.id); } catch (e) { } await loadKale(true); ST2.open = null; draw(); } } }, 'Tirtir'); bar.appendChild(del); }
     const box = h('div', { class: 'card' }); body.appendChild(box);
     const shown = Math.min(ST2.shown || 60, p.lines.length);
     let openK = ST2.openLine;
