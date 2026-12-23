@@ -627,6 +627,7 @@ html.qm-lock,html.qm-lock body{overflow:hidden}
 .dw .dw-author-switcher .dw-author-tab[aria-pressed=true]{border-color:var(--dw-author-ring)!important;transform:scale(1.035);opacity:1}
 .dw .dw-author-switcher .dw-author-tab[aria-pressed=true]::after{opacity:1;transform:scale(1);box-shadow:0 0 0 2px var(--dw-author-active-glow)}
 /* Diiwaan reader header: 2 saf, sticky, isku-uruur marka scroll la sameeyo */
+.dw.dw-reading>.dw-author-switcher,.dw.dw-reading>input[type=search]{display:none!important}
 .dw .rdhead{display:block!important;position:sticky;top:0;z-index:30;margin:0 0 10px;padding:8px 10px;background:linear-gradient(var(--card),var(--card)),var(--bg1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--card-b);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:padding .18s}
 .dw .rdbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
 .dw .rdbar .btn.sm{min-height:38px;padding:0 11px;font-size:.84rem;white-space:nowrap;flex:0 0 auto}
@@ -3348,6 +3349,7 @@ async function pageDiwaan() {
   }
   function draw() {
     const y = window.scrollY; body.textContent = '';
+    const rd = ST2.open != null; root.classList.toggle('dw-reading', rd); try { document.querySelector('.main').classList.toggle('hide-ptitle', rd); } catch (e) { }
     if (ST2.open != null) drawReader(); else drawList();
     if (ST2.open != null && ST2.at != null) { const el = body.querySelector('.rl.hl'); if (el) el.scrollIntoView({ block: 'center' }); }
   }
