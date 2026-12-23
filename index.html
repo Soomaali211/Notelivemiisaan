@@ -1266,6 +1266,17 @@ function initialLetter(w) {
   if (d === 'dh' || d === 'kh' || d === 'sh') return d;
   return s[0];
 }
+/* Xaraf-raac (qeexid isticmaale): hal xaraf oo sadar kasta ku jira (ugu yaraan hal erey ku bilaabma). Shaqalada (a,e,i,o,u) waa hal koox ('V' = Shaqal); shibanaha higaadka (dh,kh,sh) waa hal xaraf. */
+const alKey = l => /^[aeiou]/.test(l) ? 'V' : l;
+const alLabel = k => k === 'V' ? 'Shaqal' : String(k || '').toUpperCase();
+function xarafraacOf(lines) {
+  const L = lines.filter(l => !l.empty); const n = L.length; if (!n) return null;
+  const pres = {}, words = {};
+  L.forEach(l => { const seen = new Set(); Object.keys(l.alliteration.map).forEach(k => { const g = alKey(k), c = l.alliteration.map[k].length; if (!c) return; seen.add(g); words[g] = (words[g] || 0) + c; }); seen.forEach(g => pres[g] = (pres[g] || 0) + 1); });
+  const rank = Object.keys(pres).map(g => ({ key: g, label: alLabel(g), lines: pres[g], words: words[g], pct: Math.round(pres[g] / n * 100) })).sort((a, b) => b.lines - a.lines || b.words - a.words).slice(0, 4);
+  const top = rank[0] || null;
+  return { top, rank, n, sure: !!top && top.lines / n >= 0.6 && (rank.length < 2 || top.lines > rank[1].lines) };
+}
 function alliterationOfLine(words) {
   const map = {};
   words.forEach(w => { if (w.skipped) return; const l = initialLetter(w.raw); if (!l) return; (map[l] = map[l] || []).push(w.raw); });
@@ -1352,7 +1363,7 @@ function summarize(out) {
   const endCount = {};
   L.forEach(l => { if (l.ending) endCount[l.ending] = (endCount[l.ending] || 0) + 1; });
   const repeatedEndings = Object.keys(endCount).filter(k => endCount[k] >= 2).sort((a, b) => endCount[b] - endCount[a]).slice(0, 8).map(k => [k, endCount[k]]);
-  out.summary = { lineCount: n, ranking, verdict, dominant: dom, hist, topLetter, letterLines: topLetter ? letterCount[topLetter] : 0, repeatedWords, dupLines, repeatedEndings, ambiguousLines: L.filter(l => l.ambiguous).length };
+  out.summary = { xr: xarafraacOf(L), lineCount: n, ranking, verdict, dominant: dom, hist, topLetter, letterLines: topLetter ? letterCount[topLetter] : 0, repeatedWords, dupLines, repeatedEndings, ambiguousLines: L.filter(l => l.ambiguous).length };
   return out;
 }
 
@@ -1379,7 +1390,7 @@ function explainLine(l, dominantId) {
 }
 function srcName(s) { return { C: 'Carraale (Xabag + Dirkii)', O: 'Orwin 2001', M: 'Orwin (moraic)', J79: 'Johnson 1979', A: 'Afrax 2013', J83: 'Johnson 1983', G: 'Mahadho (Gaarriye 1976)', X: 'Xabag Barsheed', B: 'Dhaxalreeb II', D: 'Dirkii', 'X+B': 'Xabag Barsheed + Dhaxalreeb II' }[s] || s; }
 
-root.SPE = { chartStream, matchProfile, matchTokens, normText, tokenizeLine, analyzeWord, analyzeLine, analyzePoem, summarize, PROFILES, PROFILE_BY_ID, CAR_PROFILES, carDhis, dhisStr, HOORIS, explainLine, setDiphthongMode, getDiphthongMode, setSourceMode, getSourceMode, activeProfiles, G_IDS, chartData, distinguish, qPositions, XROWS, chartFor, chartFit, CHARTS, CHART_MAP, alliterationLevel, initialLetter, seqToStr, expandProfile, srcName };
+root.SPE = { xarafraacOf, alKey, alLabel, chartStream, matchProfile, matchTokens, normText, tokenizeLine, analyzeWord, analyzeLine, analyzePoem, summarize, PROFILES, PROFILE_BY_ID, CAR_PROFILES, carDhis, dhisStr, HOORIS, explainLine, setDiphthongMode, getDiphthongMode, setSourceMode, getSourceMode, activeProfiles, G_IDS, chartData, distinguish, qPositions, XROWS, chartFor, chartFit, CHARTS, CHART_MAP, alliterationLevel, initialLetter, seqToStr, expandProfile, srcName };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.SPE;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2345,7 +2356,7 @@ function buildReportDOM(title, text, result) {
   d.L.forEach(l => { const m = l.matches.find(x => x.id === d.dom) || l.matches[0]; t2.appendChild(h('tr', null, h('td', { text: l.no }), h('td', { text: l.text.trim() }), h('td', { text: l.alan }), h('td', { text: l.unitsMin === l.unitsMax ? l.unitsMin : l.unitsMin + '–' + l.unitsMax }), h('td', { text: l.longCount }), h('td', { text: E.seqToStr(l.seq) }), h('td', { text: l.matches.map(x => x.nameSo + ' ' + x.notation).join(' | ') || (l.closest ? '— (ugu dhow: ' + l.closest.nameSo + ')' : '—') }), h('td', { text: (STATUS_CHIP[l.status] || ['—'])[0] }))); });
   root.appendChild(t2);
   root.appendChild(h('h2', { text: '4. Xarafraac (higaad), ku-celcelin iyo dhammaadka' }));
-  root.appendChild(h('p', { text: S.topLetter ? 'Xarafka ugu badan ee ku soo noqonaya sadarrada: "' + S.topLetter + '" (' + S.letterLines + ' sadar oo ≥2 ereyo ay ku bilaabmaan).' : 'Xarafraac muuqda lama helin (≥2 erey sadar kasta isla xaraf).' }));
+  root.appendChild(h('p', { text: S.xr && S.xr.top ? 'Xaraf-raaca maansada: ' + S.xr.top.label + ' (' + S.xr.top.lines + '/' + S.xr.n + ' sadar).' : 'Xaraf-raac muuqda lama helin.' }));
   root.appendChild(h('p', { text: 'Ereyada soo noqnoqda: ' + (S.repeatedWords.map(x => x[0] + '×' + x[1]).join(', ') || '—') + '. Sadarro is-celiyay: ' + (S.dupLines.join(', ') || '—') + '. Dhammaadyada is-raaca (macluumaad, MA AHA xeer la xaqiijiyay): ' + (S.repeatedEndings.map(x => '-' + x[0] + '×' + x[1]).join(', ') || '—') + '.' }));
   root.appendChild(h('h2', { text: '5. Qaab-dhismeed' }));
   root.appendChild(h('p', { text: 'Sadarro: ' + S.lineCount + ' · Tuduc/qaybo (stanza): ' + result.stanzas + ' · Qaybinta dhererka: ' + Object.keys(S.hist).map(k => k + '→' + S.hist[k]).join(', ') + '.' }));
@@ -2369,7 +2380,7 @@ function reportTXT(title, text, result) {
   S.ranking.forEach(r => o.push('  - ' + r.nameSo + ': ' + r.lines + '/' + S.lineCount + ' sadar (' + pct(r.coverage) + ') [' + K.STATUS_LABEL[r.status] + ']'));
   o.push('', '3. SADAR-SADAR');
   d.L.forEach(l => { o.push('#' + l.no + ' ' + l.text.trim()); o.push('   alan=' + l.alan + ' shaqal=' + (l.unitsMin === l.unitsMax ? l.unitsMin : l.unitsMin + '–' + l.unitsMax) + ' dheere=' + l.longCount + ' isku-xigga=' + E.seqToStr(l.seq)); l.matches.forEach(m => o.push('   jaan ' + m.nameSo + ': ' + m.notation + ' = ' + m.units + (m.farcame !== null ? ' (farcame)' : ''))); if (!l.matches.length && l.closest) o.push('   jaan lama helin; ugu dhow: ' + l.closest.nameSo); });
-  o.push('', '4. XARAFRAAC / KU-CELCELIN', 'Xarafka ugu badan: ' + (S.topLetter || '—') + ' (' + S.letterLines + ' sadar)', 'Ereyo soo noqnoqda: ' + (S.repeatedWords.map(x => x[0] + 'x' + x[1]).join(', ') || '—'), 'Dhammaadyo is-raaca (macluumaad kaliya): ' + (S.repeatedEndings.map(x => '-' + x[0] + 'x' + x[1]).join(', ') || '—'));
+  o.push('', '4. XARAFRAAC / KU-CELCELIN', 'Xaraf-raaca: ' + (S.xr && S.xr.top ? S.xr.top.label + ' (' + S.xr.top.lines + '/' + S.xr.n + ' sadar)' : '—'), 'Ereyo soo noqnoqda: ' + (S.repeatedWords.map(x => x[0] + 'x' + x[1]).join(', ') || '—'), 'Dhammaadyo is-raaca (macluumaad kaliya): ' + (S.repeatedEndings.map(x => '-' + x[0] + 'x' + x[1]).join(', ') || '—'));
   o.push('', '5. QAAB-DHISMEED', 'Sadarro: ' + S.lineCount + ', qaybo: ' + d.result.stanzas + ', dherer: ' + Object.keys(S.hist).map(k => k + '→' + S.hist[k]).join(', '));
   o.push('', '6. NATIIJOOYIN AAN HUBIN'); (d.unc.length ? d.unc : ['(midna lama helin)']).forEach(x => o.push(' - ' + x));
   o.push('', '7. ILAHA'); d.rules.forEach(r => o.push(' - ' + r.title + ' | ' + refText(r) + ' | ' + K.STATUS_LABEL[r.status]));
@@ -2798,16 +2809,22 @@ function tabCompare(body) {
 }
 
 function tabAllit(body) {
-  const R = ST.result, S = R.summary; const dom = S.dominant ? E.PROFILE_BY_ID[S.dominant] : null; const hal = dom && dom.hal;
-  const tb = h('table', null, h('tr', null, ['#', 'Sadar', 'Xarafka ugu badan', 'Tiro', 'Heer' + (hal ? ' (halbeeg ' + hal.n + ')' : ''), 'Dhammaad'].map(x => h('th', { text: x }))));
-  R.lines.filter(l => !l.empty).forEach(l => { const t = l.alliteration.top; const lv = t && hal ? E.alliterationLevel(t.count, hal) : null; tb.appendChild(h('tr', null, h('td', { text: l.no }), h('td', { text: l.text.trim().slice(0, 44) }), h('td', { text: t ? t.letter.toUpperCase() + ' — ' + t.words.join(', ') : '—' }), h('td', { text: t ? t.count : 0 }), h('td', null, lv ? h('span', { class: 'chip ' + (lv === 'deelqaaf' ? 'bad' : lv === 'cuddoon' ? 'ok' : 'info'), text: lv }) : h('span', { class: 'chip mute', text: '—' })), h('td', { class: 'mono', text: '-' + l.ending }))); });
+  const R = ST.result, S = R.summary, xr = S.xr; const dom = S.dominant ? E.PROFILE_BY_ID[S.dominant] : null; const hal = dom && dom.hal;
+  const key = xr && xr.top ? xr.top.key : null;
+  const tb = h('table', null, h('tr', null, ['#', 'Sadar', 'Xaraf-raac', 'Ereyada', 'Tiro'].map(x => h('th', { text: x }))));
+  R.lines.filter(l => !l.empty).forEach(l => {
+    const ws = []; Object.keys(l.alliteration.map).forEach(k => { if (E.alKey(k) === key) l.alliteration.map[k].forEach(w => ws.push(w)); });
+    tb.appendChild(h('tr', null, h('td', { text: l.no }), h('td', { text: l.text.trim().slice(0, 44) }), h('td', null, ws.length ? h('span', { class: 'chip ok', text: '✓ ' + E.alLabel(key) }) : h('span', { class: 'chip bad', text: '✗ ma jiro' })), h('td', { text: ws.join(', ') || '—' }), h('td', { text: ws.length })));
+  });
+  const rk = xr && xr.rank.length ? xr.rank.map(r => r.label + ' ' + r.lines + '/' + xr.n + ' (' + r.pct + '%)').join(' · ') : '—';
   body.appendChild(h('div', { class: 'grid' },
-    h('div', { class: 'card' }, h('h2', { text: 'Xarafraac (higaad / alliteration)' }),
+    h('div', { class: 'card' }, h('h2', { text: 'Xaraf-raaca maansada' }),
+      h('div', { class: 'row', style: 'align-items:baseline;gap:10px' }, h('span', { style: 'font-size:34px;font-weight:800;color:var(--accent)', text: xr && xr.top ? xr.top.label : '—' }), xr && xr.top ? h('span', { class: 'chip ' + (xr.sure ? 'ok' : 'warn'), text: xr.top.lines + ' / ' + xr.n + ' sadar (' + xr.top.pct + '%)' + (xr.sure ? '' : ' — ma cadda') }) : null),
+      h('div', { class: 'note info', text: 'Xaraf-raac = hal xaraf oo sadar kasta ku jira (ugu yaraan hal erey ku bilaabma). Shaqalada (a, e, i, o, u) waa hal koox: "Shaqal". Higaadka dh, kh, sh waa hal xaraf. Kuwa ugu sarreeya: ' + rk }),
       E.getSourceMode() === 'G' ? h('div', { class: 'note', text: 'Habka 100% Gaarriye: maqaallada Gaarriye (1976) xarafraac ma sharaxaan — natiijadani waa tiro-tirin keliya, ma aha xeer Gaarriye.' }) : null,
-      h('div', { class: 'note info', text: isCar() ? 'Xarafraac waa tiro-tirin keliya. Carraale 1978 (6-ta fayl) halbeeg xarafraac ma sheegin, sidaa darteed heer lama xisaabin.' : 'Cali Ileeye (b.107–117): god kasta wuxuu leeyahay halbeeg xarafraac. Heerarka: cuddoon / caadi / deelqaaf. Mashiinku wuxuu tiriyaa dhammaan ereyada isla xaraf ku bilaabma (kuma kala saaro erayada shilis iyo xidhiidhiyaasha — xad). ' + (hal ? '' : 'Jaanta guud lama go\'aamin, sidaas darteed heerka lama xisaabin.') }),
       h('div', { class: 'scroll', style: 'margin-top:10px' }, tb)),
     h('div', { class: 'card' }, h('h2', { text: 'Ku-celcelin' }),
-      h('dl', { class: 'kv' }, h('dt', { text: 'Xarafka maansada' }), h('dd', { text: S.topLetter ? S.topLetter.toUpperCase() + ' (' + S.letterLines + ' sadar)' : '—' }),
+      h('dl', { class: 'kv' }, h('dt', { text: 'Xaraf-raaca maansada' }), h('dd', { text: S.xr && S.xr.top ? S.xr.top.label + ' (' + S.xr.top.lines + '/' + S.xr.n + ' sadar)' : '—' }),
         h('dt', { text: 'Ereyo soo noqnoqda' }), h('dd', { text: S.repeatedWords.map(x => x[0] + '×' + x[1]).join(', ') || '—' }),
         h('dt', { text: 'Sadarro is-celiyay' }), h('dd', { text: S.dupLines.join(', ') || '—' }),
         h('dt', { text: 'Dhammaadyo is-raaca' }), h('dd', { text: S.repeatedEndings.map(x => '-' + x[0] + '×' + x[1]).join(', ') || '—' })),
@@ -3124,6 +3141,8 @@ function defineTests() {
   // alliteration + ending
   t('Xarafraac', 'G-ley: "Guuguule roobkii da\'yoo, waa gu\' samakaabe"', () => { const a = E.analyzeLine("Guuguule roobkii da'yoo, waa gu' samakaabe").alliteration; A(a.top.letter === 'g' && a.top.count === 2 + 0 + 0 || a.top.count >= 2); });
   t('Xarafraac', 'Dh = hal xaraf', () => A(E.initialLetter('Dhaqaale') === 'dh' && E.initialLetter('Sida') === 's'));
+  t('Xarafraac', 'Xaraf-raaca: B / Shaqal / DH / DH / G (5 maanso Diiwaanka)', () => { const exp = { '2.3': 'b', '2.13': 'V', '3.8': 'dh', '4.10': 'dh', '4.20': 'g' }; const D = window.SPE_DIWAAN || []; return Object.keys(exp).every(no => { const q = D.find(x => x.no === no); if (!q) return false; const x = E.xarafraacOf(E.analyzePoem(q.lines.join('\n'), {}).lines); return x && x.top && x.top.key === exp[no] && x.sure; }); });
+  t('Xarafraac', 'Shaqalada waa hal koox; dh/kh/sh hal xaraf', () => E.alKey('i') === 'V' && E.alKey('o') === 'V' && E.alKey('dh') === 'dh' && E.alLabel('V') === 'Shaqal');
   t('Xarafraac', 'Heerar: halbeeg 4 → 3 cuddoon, 2 caadi, 1 deelqaaf', () => A(E.alliterationLevel(3, { cuddoon: 3, caadi: 2 }) === 'cuddoon' && E.alliterationLevel(2, { cuddoon: 3, caadi: 2 }) === 'caadi' && E.alliterationLevel(1, { cuddoon: 3, caadi: 2 }) === 'deelqaaf'));
   t('Dhammaad (macluumaad)', 'Dhammaadka sadarka la helo', () => A(E.analyzeLine('Suul kaaba gaadhee').ending === 'ee', E.analyzeLine('Suul kaaba gaadhee').ending));
   // adapter (async)
