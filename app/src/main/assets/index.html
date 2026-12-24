@@ -823,8 +823,8 @@ const PROFILES = [
   P('hagarlaawe', 'Hagarlaawe', 12, [X, X, q, X, X, X, q], 'X', '65–66', 'sugan', 'Jaan: W W (V) W W W (V).'),
   P('mooyaha', 'Mooyaha', 4, [X, X], 'X', '66', 'sugan', 'Jaan: W W (qodob ma laha).', { hal: { n: 1, cuddoon: 1, caadi: 1 } }),
   P('guuguule', 'Guuguule', 5, [X, X, q], 'X', '21–22; 109', 'qayb-sugan', '5 shaqal; jaanta (2 2 (1)) waxay ka soo baxday sharaxaadda b.109 (haanta = laba guuguule).'),
-  P('maqal', 'Maqal', 7, [X, X, q, X], 'X+B', '21–22; B.12–13', 'qayb-sugan',
-    'Dherer 7 (X b.21–22). Habdhaca X-q-X waxaa laga soo qaatay tusaalayaasha Barwaaqo (b.12–13) — mana jiro jaan toos ah oo buugga ku qoran.'),
+  P('maqal', 'Maqal', 7, [X, X, q, X], 'G', 'Xiddigta Oktoobar 1976 (Miisaanka Maansada); X b.21–22', 'sugan',
+    'Gaarriye: jiifto 9 oo xagga dambe laba shaqal laga gooyay = 7. Jaan: {2 2 | 11 2 | 2 11 | 11 11} + (1) + {2 | 11}. Tusaale: "Maqaleey warlaay", "Ma laguu warramay".'),
   P('caddalool', 'Caddalool', 8, [q, X, X, X, q], 'X+B', '69; B.13–14', 'sugan', 'Jaan: (V) W W W (V). Tusaalayaasha Barwaaqo "Maroodi maroodi" waa isla jaantan.'),
   P('saar', 'Saar', 10, [q, X, X, X, q, X], 'X+B', '59; 69–70; B.9–10', 'sugan', 'Jaan: (V) W W W (V) W. Barwaaqo wuxuu qaybta "Baarcadde" ku sheegay tusaalayaal isla jaantan leh.'),
   P('sabaale', 'Sabaale', 11, [q, X, X, X, q, X, q], 'X+B', '70; B.9–11', 'sugan', 'Jaan: (V) W W W (V) W (V).'),
@@ -1618,6 +1618,7 @@ const EXAMPLES = [
   E('Mooyaan', 'mooyaha', 4, 'B', '8'),
   E('Kol mushaax', 'mooyaha', 4, 'B', '8'),
   E('Maqaleey warlaay', 'maqal', 7, 'X', '21–22'),
+  E('Ma laguu warramay', 'maqal', 7, 'G', 'Xiddigta Oktoobar 1976 (Miisaanka Maansada)'),
   E('Biitooy biito', 'biito', 7, 'X', '72'),
   E('Talyaani Rooma jooga', 'waallo', 10, 'X', '73'),
   E('Suleekhaay araggaagu', 'geeraar', null, 'B', '10'),
@@ -3117,6 +3118,7 @@ function defineTests() {
   t('Kabad', 'Geedba geedka u dheer = xubin 1 (9); Laga garaacyeey = 2 (7); Galool mudhay mullaaxdiiyeey = 3 (12)', () => { const f = (l, id) => E.analyzeLine(l).matches.some(m => m.id === id); A(f('Geedba geedka u dheer', 'kabad1') && f('Laga garaacyeey', 'kabad2') && f('Galool mudhay mullaaxdiiyeey', 'kabad3')); });
   t('Kabad', '9 + 7 + 12 = 28 (Gaarriye = Cali Ileeye)', () => A(E.PROFILE_BY_ID.kabad1.units + E.PROFILE_BY_ID.kabad2.units + E.PROFILE_BY_ID.kabad3.units === E.PROFILE_BY_ID.kabad.units));
   t('Kala-saarid', 'Jiifto 9 vs kabad1 9: xundhurta #5 vs #3', () => { const l = E.analyzeLine('Ninna kuma helaayee'); const d = E.distinguish(l).join(' '); A(/#5/.test(d) && /#3/.test(d), d); });
+  t('Maqal', 'Gaarriye: Maqaleey warlaay (1 1 2 (1) 2) iyo Ma laguu warramay (1 1 2 (1) 1 1) = maqal, 7 shaqal', () => { const f = l => E.analyzeLine(l).matches.find(m => m.id === 'maqal'); const a = f('Maqaleey warlaay'), b = f('Ma laguu warramay'); A(a && b && a.units === 7 && b.units === 7 && E.PROFILE_BY_ID.maqal.status === 'sugan'); });
   t('Heesaha jiifto', 'Haantii qabooy qoor yar = haan (jiifto+1); Maqaleey warlaay = maqal (jiifto−2); Naa laago laago = mullaax (jiifto−1)', () => { const f = (l, id) => E.analyzeLine(l).matches.some(m => m.id === id); A(f('Haantii qabooy qoor yar', 'haan') && f('Maqaleey warlaay', 'maqal') && f('Naa laago laago', 'mullaax')); });
   t('Jaantusyada', 'Jaantus kasta oo buugga ah wuxuu la gala tusaalihiisa (T1–T14)', () => { const T = { 'Gobannimada hawlyari': 'T1', 'Haddii aad lib doon tahay': 'T2', 'Qoolaaligey baratay': 'T3', 'Cawskanow sabool diidow': 'T4', 'Naa laago laago': 'T5', 'Maqaleey warlaay': 'T6', 'Xayawaanka oo idil naftuu kala xayaadaaye': 'T7', 'Saaxirkii kala guurraye': 'T9', 'Habluhu gaaggaabanaa': 'T10', 'Geedba geedka u dheer': 'T11a', 'Laga garaacyeey': 'T11b', 'Wadaaddadu beerka xaydha leh wey cunaanee': 'T12', 'Maroodi maroodi': 'T13', 'Waxan dusheennu waa roob': 'T14' }; const bad = []; Object.keys(T).forEach(l => { const ok = E.analyzeLine(l).matches.some(m => E.chartFor(m).figs.some(f => f.hit && (f.id || '') === T[l])); if (!ok) bad.push(l); }); A(bad.length === 0, bad.join(' | ')); });
   t('Jaantusyada', 'Profile aan buugga jaantus ku lahayn wuxuu helaa jaantus la soo saaray', () => { const m = E.analyzeLine('Dayo Faaraxeey hee dheh').matches[0]; const c = E.chartFor(m); A(c.figs.length > 0 && c.figs.every(f => f.spec)); });
