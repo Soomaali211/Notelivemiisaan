@@ -838,11 +838,11 @@ const PROFILES = [
     'Gaarriye Tusaha 10: (1) + 6 shaqal oo ka mid ah 7 qaab (222 lama liis-gareeyo) + (1) + xag + (1) ikhtiyaari. 10 ama 11 shaqal.'),
   P('kabad', 'Kabad', 28, [X, q, X, X, X, X, q, X, X, q, X, X, q, X, X, X], 'X', '73–74', 'sugan', 'Jaan: W (V) W W W W (V) W W (V) W W (V) W W W.'),
   P('kabad1', 'Kabad — xubinta 1aad (9)', 9, [X, q, X, X, X], 'G', '65–66', 'qayb-sugan',
-    'Gaarriye (27/3/1976): baydka kabadka waa 3 xubnood oo is-xidhiidha. Xubinta 1aad = X (1) X X X = 9 shaqal ("Geedba geedka u dheer"). Xundhurtu waa shaqalka #3 (jiiftada waa #5).'),
+    'Gaarriye (27/3/1976): baydka kabadka waa 3 xubnood. Xubinta 1aad = {2 | 11} (1) {2 11 2 | 11 2 2} = 9 shaqal ("Geedba geedka u dheer"). Mashiinku wuu ka ballaaran yahay jaantan.'),
   P('kabad2', 'Kabad — xubinta 2aad (7)', 7, [X, q, X, X], 'G', '65–66', 'qayb-sugan',
-    'Xubinta 2aad = xubinta 1aad oo dhammaadkeeda laba shaqal (hal beeg) laga jaray = 7 ("Laga garaacyeey"). Xundhurtu waa #3 (maqalka #5).'),
+    'Xubinta 2aad = xubinta 1aad oo xagga dambe laba shaqal (hal beeg) laga jaray: {2 | 11} (1) {2 2} = 7 ("Laga garaacyeey"). Mashiinku wuu ka ballaaran yahay jaantan.'),
   P('kabad3', 'Kabad — xubinta 3aad (12)', 12, [['1', '2', X, q, X, X, X], ['2', '1', X, q, X, X, X], ['1', '1', '1', X, q, X, X, X]], 'G', '65–66', 'qayb-sugan',
-    'Xubinta 3aad = xubinta 1aad oo hore loogu daray saddex shaqal = 12 ("Galool mudhay mullaaxdiiyeey"). 9 + 7 + 12 = 28 waxay la mid tahay kabadka Cali Ileeye (28).'),
+    'Xubinta 3aad = xubinta 1aad oo hore loogu daray saddex shaqal: {122 | 212 | 1211} (1) {2 11 2 | 11 2 2} = 12 ("Galool mudhay mullaaxdiiyeey"). 9 + 7 + 12 = 28 = kabadka Cali Ileeye. Mashiinku wuu ka ballaaran yahay jaantan; "ah" waxaa Gaarriye u tiriyay 2.'),
   P('xerta', 'Maansada xerta (3 xubnood)', 19, XERTA_VARS, 'G', '67–68', 'qayb-sugan',
     'Gaarriye Tusaha 12: (1) + 3 xag + (1) + 3 xag + (1) + 2 xag = 19. Xubnaha 3-xagga waxay ka mid yihiin 5 qaab oo keliya (2 2 2 / 11 2 11 / 11 2 2 / 2 2 11 / 2 11 2).'),
   P('herimaahee', 'Cayaarta "Herimaahee hanna haybsan"', 10, HERI_VARS, 'G', '70', 'qayb-sugan',
@@ -1618,6 +1618,13 @@ const EXAMPLES = [
   E('Mooyaan', 'mooyaha', 4, 'B', '8'),
   E('Kol mushaax', 'mooyaha', 4, 'B', '8'),
   E('Maqaleey warlaay', 'maqal', 7, 'X', '21–22'),
+  E('Geedba geedka u dheer', 'kabad1', 9, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Baarqab waa seedoo', 'kabad1', 9, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Koronkor cunimaynoo', 'kabad1', 9, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Laga garaacyeey', 'kabad2', 7, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Saribamaynee', 'kabad2', 7, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Karibamaynee', 'kabad2', 7, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
+  E('Galool mudhay mullaaxdiiyeey', 'kabad3', 12, 'G', 'X.O. 27/3/1976 (Miisaanka Maansada)'),
   E('Ma laguu warramay', 'maqal', 7, 'G', 'Xiddigta Oktoobar 1976 (Miisaanka Maansada)'),
   E('Biitooy biito', 'biito', 7, 'X', '72'),
   E('Talyaani Rooma jooga', 'waallo', 10, 'X', '73'),
@@ -3118,6 +3125,7 @@ function defineTests() {
   t('Kabad', 'Geedba geedka u dheer = xubin 1 (9); Laga garaacyeey = 2 (7); Galool mudhay mullaaxdiiyeey = 3 (12)', () => { const f = (l, id) => E.analyzeLine(l).matches.some(m => m.id === id); A(f('Geedba geedka u dheer', 'kabad1') && f('Laga garaacyeey', 'kabad2') && f('Galool mudhay mullaaxdiiyeey', 'kabad3')); });
   t('Kabad', '9 + 7 + 12 = 28 (Gaarriye = Cali Ileeye)', () => A(E.PROFILE_BY_ID.kabad1.units + E.PROFILE_BY_ID.kabad2.units + E.PROFILE_BY_ID.kabad3.units === E.PROFILE_BY_ID.kabad.units));
   t('Kala-saarid', 'Jiifto 9 vs kabad1 9: xundhurta #5 vs #3', () => { const l = E.analyzeLine('Ninna kuma helaayee'); const d = E.distinguish(l).join(' '); A(/#5/.test(d) && /#3/.test(d), d); });
+  t('Kabad G', 'Gaarriye 27/3/1976: 7 tusaale (xubin 1, 2, 3) waxay la gashaan xubintooda', () => { const T = [['Geedba geedka u dheer', 'kabad1'], ['Baarqab waa seedoo', 'kabad1'], ['Koronkor cunimaynoo', 'kabad1'], ['Laga garaacyeey', 'kabad2'], ['Saribamaynee', 'kabad2'], ['Karibamaynee', 'kabad2'], ['Galool mudhay mullaaxdiiyeey', 'kabad3']]; A(T.every(([l, id]) => E.analyzeLine(l).matches.some(m => m.id === id))); });
   t('Maqal', 'Gaarriye: Maqaleey warlaay (1 1 2 (1) 2) iyo Ma laguu warramay (1 1 2 (1) 1 1) = maqal, 7 shaqal', () => { const f = l => E.analyzeLine(l).matches.find(m => m.id === 'maqal'); const a = f('Maqaleey warlaay'), b = f('Ma laguu warramay'); A(a && b && a.units === 7 && b.units === 7 && E.PROFILE_BY_ID.maqal.status === 'sugan'); });
   t('Heesaha jiifto', 'Haantii qabooy qoor yar = haan (jiifto+1); Maqaleey warlaay = maqal (jiifto−2); Naa laago laago = mullaax (jiifto−1)', () => { const f = (l, id) => E.analyzeLine(l).matches.some(m => m.id === id); A(f('Haantii qabooy qoor yar', 'haan') && f('Maqaleey warlaay', 'maqal') && f('Naa laago laago', 'mullaax')); });
   t('Jaantusyada', 'Jaantus kasta oo buugga ah wuxuu la gala tusaalihiisa (T1–T14)', () => { const T = { 'Gobannimada hawlyari': 'T1', 'Haddii aad lib doon tahay': 'T2', 'Qoolaaligey baratay': 'T3', 'Cawskanow sabool diidow': 'T4', 'Naa laago laago': 'T5', 'Maqaleey warlaay': 'T6', 'Xayawaanka oo idil naftuu kala xayaadaaye': 'T7', 'Saaxirkii kala guurraye': 'T9', 'Habluhu gaaggaabanaa': 'T10', 'Geedba geedka u dheer': 'T11a', 'Laga garaacyeey': 'T11b', 'Wadaaddadu beerka xaydha leh wey cunaanee': 'T12', 'Maroodi maroodi': 'T13', 'Waxan dusheennu waa roob': 'T14' }; const bad = []; Object.keys(T).forEach(l => { const ok = E.analyzeLine(l).matches.some(m => E.chartFor(m).figs.some(f => f.hit && (f.id || '') === T[l])); if (!ok) bad.push(l); }); A(bad.length === 0, bad.join(' | ')); });
