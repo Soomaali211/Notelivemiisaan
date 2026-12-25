@@ -3339,7 +3339,7 @@ async function pageDiwaan() {
     const bar = h('div', { class: 'rdbar' },
       h('button', { class: 'btn sm rdback', 'aria-label': 'Diiwaanka', title: 'Diiwaanka', on: { click: () => { ST2.open = null; draw(); } } }, backIcon()),
       h('button', { class: 'btn sm', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('analyze'); setTimeout(() => { const b = document.getElementById('btnAn'); if (b) b.click(); }, 60); } } }, 'Falanqayn'),
-      h('button', { class: 'btn sm primary', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.result = null; go('note'); } } }, 'Ku fur Note Live'));
+      h('button', { class: 'btn sm primary', on: { click: () => { ST.title = p.title; ST.text = p.lines.join('\n'); ST.srcText = ST.text; ST.poemId = null; ST.result = null; go('note'); } } }, 'Ku fur Note Live'));
     const au = p.author || 'Gaarriye'; const photo = au === 'Gaarriye' ? G_IMG : au === 'Hadraawi' ? H_IMG : null;
     const head = h('div', { class: 'rdhead' }, bar,
       h('div', { class: 'rdtitle' }, h('h2', { text: p.no + ' · ' + p.title }),
@@ -3728,7 +3728,8 @@ async function pageNote() {
   const ta = h('textarea', { class: 'ntext', id: 'noteText', spellcheck: 'false', wrap: 'off', 'aria-label': 'Note maansada', placeholder: 'Qor maansada halkan… sadar kasta godkiisa ayaa live u muuqanaya', value: ST.text || '' });
   const gut = h('div', { class: 'ngut', 'aria-hidden': 'true' });
   const head = h('div', { class: 'row nhead' }, h('b', { text: 'Note' }), dom, h('span', { style: 'flex:1' }),
-    h('button', { class: 'btn sm', title: 'Falanqayn buuxda', on: { pointerdown: e => e.preventDefault(), click: async () => { ST.text = ta.value; await doAnalyze(); ST.tab = 'lines'; ST.sel = null; go('analyze'); } } }, 'Falanqayn'));
+    h('button', { class: 'btn sm', id: 'btnNoteClean', title: 'Nadiifi dhammaan qoraalka', 'aria-label': 'Nadiifi', on: { pointerdown: e => e.preventDefault(), click: () => { ta.value = ''; ST.text = ''; ST.title = ''; ST.poemId = null; ST.srcText = null; ST.result = null; ST.sel = null; ta.dispatchEvent(new Event('input')); persistDraft(); ta.focus(); } } }, 'Nadiifi'),
+    h('button', { class: 'btn sm', title: 'Falanqayn buuxda', on: { pointerdown: e => e.preventDefault(), click: async () => { ST.text = ta.value; if (ST.srcText != null && ta.value.trim() !== ST.srcText.trim()) { ST.title = ''; ST.poemId = null; } ST.srcText = null; await doAnalyze(); ST.tab = 'lines'; ST.sel = null; go('analyze'); } } }, 'Falanqayn'));
   const fix = h('div', { class: 'card nfix', id: 'nfix' });
   const bar = h('div', { class: 'card nbar', id: 'nbar' });
   const chartRow = h('div', { class: 'nrow', id: 'noteCharts' }, fix, bar);
